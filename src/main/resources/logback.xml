@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XML 声明：版本与编码 -->
+<!-- Logback 日志配置：控制台输出 + 按天滚动写入 logs 目录 -->
+<configuration>
+    <!-- 日志文件输出目录，Tomcat 的 catalina.base 下 logs -->
+    <property name="LOG_DIR" value="${catalina.base:-.}/logs" />
+    <!-- 控制台输出器 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <!-- 输出编码 -->
+        <encoder>
+            <!-- 输出格式：时间 级别 线程 类名 内容 -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{40} - %msg%n</pattern>
+            <!-- 使用 UTF-8 避免中文乱码 -->
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+    <!-- 文件输出器，按天滚动 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 当前日志文件名 -->
+        <file>${LOG_DIR}/library-management.log</file>
+        <!-- 滚动策略 -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 历史文件名按天归档 -->
+            <fileNamePattern>${LOG_DIR}/library-management.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- 保留 14 天 -->
+            <maxHistory>14</maxHistory>
+        </rollingPolicy>
+        <!-- 文件编码 -->
+        <encoder>
+            <!-- 输出格式 -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{40} - %msg%n</pattern>
+            <!-- 使用 UTF-8 -->
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+    <!-- 本项目包下的日志级别为 INFO -->
+    <logger name="com.example.library" level="INFO" />
+    <!-- Spring 框架日志降到 WARN，避免刷屏 -->
+    <logger name="org.springframework" level="WARN" />
+    <!-- Druid 连接池日志 -->
+    <logger name="com.alibaba.druid" level="WARN" />
+    <!-- 根日志级别 -->
+    <root level="INFO">
+        <!-- 挂载控制台输出 -->
+        <appender-ref ref="CONSOLE" />
+        <!-- 挂载文件输出 -->
+        <appender-ref ref="FILE" />
+    </root>
+</configuration>

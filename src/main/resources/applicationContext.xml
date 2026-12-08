@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XML 声明：版本与编码 -->
+<!-- Spring 根容器配置：数据源、JdbcTemplate、事务、业务层与持久层 -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/tx
+           http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <!-- 扫描业务层与持久层，控制器不在这个容器里 -->
+    <context:component-scan base-package="com.example.library.service" />
+    <!-- 扫描 DAO 层 -->
+    <context:component-scan base-package="com.example.library.dao" />
+
+    <!-- 读取 jdbc.properties，数据库信息不硬编码在 Java 类中 -->
+    <context:property-placeholder location="classpath:jdbc.properties" />
+
+    <!-- Druid 数据源，连接参数全部来自配置文件 -->
+    <bean id="dataSource" class="com.alibaba.druid.pool.DruidDataSource"
+          init-method="init" destroy-method="close">
+        <!-- 驱动类 -->
+        <property name="driverClassName" value="${jdbc.driver}" />
+        <!-- 连接地址 -->
+        <property name="url" value="${jdbc.url}" />
+        <!-- 账号 -->
+        <property name="username" value="${jdbc.username}" />
+        <!-- 密码 -->
+        <property name="password" value="${jdbc.password}" />
+        <!-- 初始连接数 -->
+        <property name="initialSize" value="${jdbc.initialSize}" />
+        <!-- 最小空闲数 -->
+        <property name="minIdle" value="${jdbc.minIdle}" />
+        <!-- 最大活跃数 -->
+        <property name="maxActive" value="${jdbc.maxActive}" />
+        <!-- 最大等待时间 -->
+        <property name="maxWait" value="${jdbc.maxWait}" />
+        <!-- 空闲检测周期 -->
+        <property name="timeBetweenEvictionRunsMillis" value="${jdbc.timeBetweenEvictionRunsMillis}" />
+        <!-- 连接最小生存时间 -->
+        <property name="minEvictableIdleTimeMillis" value="${jdbc.minEvictableIdleTimeMillis}" />
+        <!-- 空闲时探活 -->
+        <property name="testWhileIdle" value="${jdbc.testWhileIdle}" />
+        <!-- 借出时探活 -->
+        <property name="testOnBorrow" value="${jdbc.testOnBorrow}" />
+        <!-- 归还时探活 -->
+        <property name="testOnReturn" value="${jdbc.testOnReturn}" />
+        <!-- 探活语句 -->
+        <property name="validationQuery" value="${jdbc.validationQuery}" />
+        <!-- 连接失效时自动重建 -->
+        <property name="breakAfterAcquireFailure" value="false" />
+        <!-- 过滤器：stat 用于 SQL 监控统计；不启用 wall，因为动态条件拼接的 WHERE 1 = 1 会被误判为注入 -->
+        <property name="filters" value="stat" />
+    </bean>
+
+    <!-- JdbcTemplate，DAO 统一使用参数化查询 -->
+    <bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+        <!-- 注入数据源 -->
+        <property name="dataSource" ref="dataSource" />
+    </bean>
+
+    <!-- 事务管理器，绑定同一个数据源 -->
+    <bean id="transactionManager"
+          class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <!-- 注入数据源 -->
+        <property name="dataSource" ref="dataSource" />
+    </bean>
+
+    <!-- 开启 @Transactional 注解事务 -->
+    <tx:annotation-driven transaction-manager="transactionManager" />
+</beans>

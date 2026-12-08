@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Maven 工程描述文件，声明项目坐标、依赖与构建方式 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- POM 模型版本，固定为 4.0.0 -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 组织标识，本项目统一使用 com.example -->
+    <groupId>com.example</groupId>
+    <!-- 项目标识，与 war 包名一致 -->
+    <artifactId>library-management</artifactId>
+    <!-- 项目版本 -->
+    <version>1.0.0</version>
+    <!-- 打包方式为 war，才能部署到 Tomcat -->
+    <packaging>war</packaging>
+    <!-- 项目名称 -->
+    <name>library-management</name>
+    <!-- 项目描述 -->
+    <description>图书管理系统实训项目（Spring MVC + JDBC + JSP）</description>
+
+    <!-- 统一属性配置 -->
+    <properties>
+        <!-- 源码与输出统一使用 UTF-8，避免中文乱码 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- 报表等资源同样使用 UTF-8 -->
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- 编译版本固定为 1.8，保证 JDK 8 与 JDK 11 都能运行 -->
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <!-- 字节码版本固定为 1.8 -->
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <!-- Spring 统一版本，方便集中升级 -->
+        <spring.version>5.3.39</spring.version>
+    </properties>
+
+    <!-- 依赖列表 -->
+    <dependencies>
+        <!-- Spring MVC 核心，提供 DispatcherServlet 与注解控制器 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>org.springframework</groupId>
+            <!-- 模块标识 -->
+            <artifactId>spring-webmvc</artifactId>
+            <!-- 版本引用属性 -->
+            <version>${spring.version}</version>
+        </dependency>
+        <!-- Spring JDBC，提供 JdbcTemplate 与事务管理器 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>org.springframework</groupId>
+            <!-- 模块标识 -->
+            <artifactId>spring-jdbc</artifactId>
+            <!-- 版本引用属性 -->
+            <version>${spring.version}</version>
+        </dependency>
+        <!-- Servlet API，由 Tomcat 提供，因此作用域为 provided -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>javax.servlet</groupId>
+            <!-- 模块标识 -->
+            <artifactId>javax.servlet-api</artifactId>
+            <!-- 版本 4.0.1 对应 Tomcat 9 -->
+            <version>4.0.1</version>
+            <!-- 编译期可见、运行期由容器提供 -->
+            <scope>provided</scope>
+        </dependency>
+        <!-- JSP API，同样由 Tomcat 提供 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>javax.servlet.jsp</groupId>
+            <!-- 模块标识 -->
+            <artifactId>javax.servlet.jsp-api</artifactId>
+            <!-- JSP 2.3 版本 -->
+            <version>2.3.3</version>
+            <!-- 运行期由容器提供 -->
+            <scope>provided</scope>
+        </dependency>
+        <!-- JSTL 标签库，供页面使用 c:if / c:forEach / fmt 标签 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>javax.servlet</groupId>
+            <!-- 模块标识 -->
+            <artifactId>jstl</artifactId>
+            <!-- JSTL 1.2 版本 -->
+            <version>1.2</version>
+        </dependency>
+        <!-- MySQL 8 官方驱动，对应 com.mysql.cj.jdbc.Driver -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>com.mysql</groupId>
+            <!-- 模块标识 -->
+            <artifactId>mysql-connector-j</artifactId>
+            <!-- 驱动版本 -->
+            <version>8.0.33</version>
+        </dependency>
+        <!-- Druid 数据库连接池 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>com.alibaba</groupId>
+            <!-- 模块标识 -->
+            <artifactId>druid</artifactId>
+            <!-- 连接池版本 -->
+            <version>1.2.23</version>
+        </dependency>
+        <!-- SLF4J 日志门面 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>org.slf4j</groupId>
+            <!-- 模块标识 -->
+            <artifactId>slf4j-api</artifactId>
+            <!-- 日志门面版本 -->
+            <version>1.7.36</version>
+        </dependency>
+        <!-- Logback 日志实现，按 logback.xml 输出到文件 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>ch.qos.logback</groupId>
+            <!-- 模块标识 -->
+            <artifactId>logback-classic</artifactId>
+            <!-- 日志实现版本 -->
+            <version>1.2.13</version>
+        </dependency>
+        <!-- Bean Validation 注解 API，供 @Valid 使用 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>javax.validation</groupId>
+            <!-- 模块标识 -->
+            <artifactId>validation-api</artifactId>
+            <!-- 校验 API 版本 -->
+            <version>2.0.1.Final</version>
+        </dependency>
+        <!-- Hibernate Validator 实现，Spring 通过它执行 @Valid 校验 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>org.hibernate.validator</groupId>
+            <!-- 模块标识 -->
+            <artifactId>hibernate-validator</artifactId>
+            <!-- 校验实现版本，兼容 javax 命名空间 -->
+            <version>6.2.5.Final</version>
+        </dependency>
+        <!-- 单元测试依赖，保留给后续扩展用例 -->
+        <dependency>
+            <!-- 组织标识 -->
+            <groupId>junit</groupId>
+            <!-- 模块标识 -->
+            <artifactId>junit</artifactId>
+            <!-- JUnit 版本 -->
+            <version>4.13.2</version>
+            <!-- 仅测试期使用 -->
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!-- 构建配置 -->
+    <build>
+        <!-- 产物名称，决定 war 包名与 context path -->
+        <finalName>library-management</finalName>
+        <!-- 插件列表 -->
+        <plugins>
+            <!-- 编译插件，固定源码版本 -->
+            <plugin>
+                <!-- 插件坐标 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <!-- 插件标识 -->
+                <artifactId>maven-compiler-plugin</artifactId>
+                <!-- 插件版本 -->
+                <version>3.13.0</version>
+                <!-- 插件参数 -->
+                <configuration>
+                    <!-- 源码语言级别 -->
+                    <source>1.8</source>
+                    <!-- 目标字节码级别 -->
+                    <target>1.8</target>
+                    <!-- 保留方法参数名，供 Spring MVC 参数绑定使用 -->
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+            <!-- war 打包插件 -->
+            <plugin>
+                <!-- 插件坐标 -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <!-- 插件标识 -->
+                <artifactId>maven-war-plugin</artifactId>
+                <!-- 插件版本 -->
+                <version>3.4.0</version>
+                <!-- 插件参数 -->
+                <configuration>
+                    <!-- 已有 web.xml，缺失时不报错 -->
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XML 声明：版本与编码 -->
+<!-- Web 部署描述符：注册编码过滤器、Spring 容器、DispatcherServlet 与错误页 -->
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+             http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+
+    <!-- 应用显示名 -->
+    <display-name>library-management</display-name>
+
+    <!-- 编码过滤器必须排在所有过滤器与 Servlet 之前，保证请求参数按 UTF-8 解码 -->
+    <filter>
+        <!-- 过滤器名称 -->
+        <filter-name>encodingFilter</filter-name>
+        <!-- 过滤器实现类 -->
+        <filter-class>com.example.library.filter.EncodingFilter</filter-class>
+        <!-- 请求编码参数 -->
+        <init-param>
+            <!-- 参数名 -->
+            <param-name>encoding</param-name>
+            <!-- 参数值 UTF-8 -->
+            <param-value>UTF-8</param-value>
+        </init-param>
+    </filter>
+    <!-- 过滤器映射，拦截全部请求 -->
+    <filter-mapping>
+        <!-- 引用上面的过滤器 -->
+        <filter-name>encodingFilter</filter-name>
+        <!-- 匹配所有 URL -->
+        <url-pattern>/*</url-pattern>
+        <!-- 请求与转发都过滤 -->
+        <dispatcher>REQUEST</dispatcher>
+        <!-- 转发时也过滤 -->
+        <dispatcher>FORWARD</dispatcher>
+    </filter-mapping>
+
+    <!-- 根容器监听器，启动时加载 applicationContext.xml -->
+    <context-param>
+        <!-- 参数名固定 -->
+        <param-name>contextConfigLocation</param-name>
+        <!-- 根配置文件位置 -->
+        <param-value>classpath:applicationContext.xml</param-value>
+    </context-param>
+    <!-- 注册容器监听器 -->
+    <listener>
+        <!-- 监听器类 -->
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+
+    <!-- 会话配置 -->
+    <session-config>
+        <!-- 30 分钟无操作失效 -->
+        <session-timeout>30</session-timeout>
+        <!-- 会话 Cookie 只允许脚本不可读，降低被窃取风险 -->
+        <cookie-config>
+            <!-- 禁止 JavaScript 读取 JSESSIONID -->
+            <http-only>true</http-only>
+        </cookie-config>
+        <!-- 只允许 Cookie 跟踪会话，避免 jsessionid 出现在地址栏 -->
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- Spring MVC 前端控制器 -->
+    <servlet>
+        <!-- Servlet 名称 -->
+        <servlet-name>dispatcher</servlet-name>
+        <!-- DispatcherServlet 实现类 -->
+        <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+        <!-- 子容器配置位置 -->
+        <init-param>
+            <!-- 参数名固定 -->
+            <param-name>contextConfigLocation</param-name>
+            <!-- MVC 配置文件 -->
+            <param-value>classpath:spring-mvc.xml</param-value>
+        </init-param>
+        <!-- 容器启动时创建，避免首次访问变慢 -->
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <!-- Servlet 映射到根路径，由控制器注解细分 -->
+    <servlet-mapping>
+        <!-- 引用上面的 Servlet -->
+        <servlet-name>dispatcher</servlet-name>
+        <!-- 匹配全部请求 -->
+        <url-pattern>/</url-pattern>
+    </servlet-mapping>
+
+    <!-- 默认首页指向登录控制器 -->
+    <welcome-file-list>
+        <!-- 根路径默认进入登录判断 -->
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <!-- JSP 统一配置：加大输出缓冲，避免大页面走分块传输导致隧道 502 -->
+    <jsp-config>
+        <!-- 匹配全部 JSP -->
+        <jsp-property-group>
+            <!-- 页面通配 -->
+            <url-pattern>*.jsp</url-pattern>
+            <!-- 缓冲区调到 128KB，页面可一次输出并带 Content-Length -->
+            <buffer>128kb</buffer>
+        </jsp-property-group>
+    </jsp-config>
+
+    <!-- 404 错误页 -->
+    <error-page>
+        <!-- 状态码 -->
+        <error-code>404</error-code>
+        <!-- 目标页面 -->
+        <location>/WEB-INF/views/error/404.jsp</location>
+    </error-page>
+    <!-- 500 错误页，业务异常兜底 -->
+    <error-page>
+        <!-- 状态码 -->
+        <error-code>500</error-code>
+        <!-- 目标统一错误页 -->
+        <location>/WEB-INF/views/error/500.jsp</location>
+    </error-page>
+</web-app>
