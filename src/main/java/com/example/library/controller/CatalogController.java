@@ -41,11 +41,13 @@ public class CatalogController {
     public String list(@RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "categoryId", required = false) Long categoryId,
                        @RequestParam(value = "borrowState", required = false) Integer borrowState,
+                       @RequestParam(value = "sortField", defaultValue = "bookNo") String sortField,
+                       @RequestParam(value = "sortDir", defaultValue = "asc") String sortDir,
                        @RequestParam(value = "page", defaultValue = "1") int page,
                        @RequestParam(value = "size", defaultValue = "12") int size,
                        Model model) {
         // 分页查询馆藏，包含在架与下架的图书
-        PageResult<Book> result = bookService.catalog(keyword, categoryId, borrowState, page, size);
+        PageResult<Book> result = bookService.catalog(keyword, categoryId, borrowState, sortField, sortDir, page, size);
         // 结果入模型
         model.addAttribute("page", result);
         // 回填关键词
@@ -54,6 +56,10 @@ public class CatalogController {
         model.addAttribute("categoryId", categoryId);
         // 回填补出状态
         model.addAttribute("borrowState", borrowState);
+        // 回填排序字段
+        model.addAttribute("sortField", sortField);
+        // 回填排序方向
+        model.addAttribute("sortDir", sortDir);
         // 分类下拉数据
         model.addAttribute("categories", categoryService.listAll());
         // 返回馆藏视图

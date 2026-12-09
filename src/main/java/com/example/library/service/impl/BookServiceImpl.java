@@ -174,7 +174,7 @@ public class BookServiceImpl implements BookService {
     // 馆藏浏览分页，规则与图书分页一致，仅数据来源换成馆藏条件
     @Override
     public PageResult<Book> catalog(String keyword, Long categoryId, Integer borrowState,
-                                   int pageNum, int pageSize) {
+                                   String sortField, String sortDir, int pageNum, int pageSize) {
         // 页码修正
         int page = pageNum < 1 ? 1 : pageNum;
         // 页大小限定在 5-50 之间
@@ -193,7 +193,7 @@ public class BookServiceImpl implements BookService {
             offset = (page - 1) * size;
         }
         // 查询数据
-        List<Book> rows = bookDao.findCatalog(keyword, categoryId, borrowState, offset, size);
+        List<Book> rows = bookDao.findCatalog(keyword, categoryId, borrowState, sortField, sortDir, offset, size);
         // 返回分页封装
         return new PageResult<Book>(page, size, total, rows);
     }

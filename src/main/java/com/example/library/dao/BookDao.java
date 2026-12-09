@@ -40,8 +40,9 @@ public interface BookDao {
     // 查询所有在架且有可借册数的图书，供借书下拉框使用
     List<Book> findBorrowable();
 
-    // 馆藏浏览分页：borrowState 1 可借、2 已全部借出、3 已下架，空表示全部
-    List<Book> findCatalog(String keyword, Long categoryId, Integer borrowState, int offset, int limit);
+    // 馆藏浏览分页：borrowState 1 可借、2 已全部借出、3 已下架，空表示全部；sortField 与 sortDir 控制排序
+    List<Book> findCatalog(String keyword, Long categoryId, Integer borrowState,
+                           String sortField, String sortDir, int offset, int limit);
 
     // 馆藏浏览计数，条件与 findCatalog 一致
     long countCatalog(String keyword, Long categoryId, Integer borrowState);

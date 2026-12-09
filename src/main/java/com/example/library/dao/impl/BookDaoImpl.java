@@ -123,17 +123,48 @@ public class BookDaoImpl implements BookDao {
         return where.toString();
     }
 
+    // 排序字段白名单，避免拼接外部字符串造成注入
+    private String buildOrderBy(String sortField, String sortDir) {
+        // 方向只允许升序或降序
+        String dir = "desc".equalsIgnoreCase(sortDir) ? "DESC" : "ASC";
+        // 默认按图书编号
+        String column = "b.book_no";
+        // 逐个匹配允许的字段
+        if ("title".equals(sortField)) {
+            // 书名
+            column = "b.title";
+        } else if ("author".equals(sortField)) {
+            // 作者
+            column = "b.author";
+        } else if ("price".equals(sortField)) {
+            // 定价
+            column = "b.price";
+        } else if ("total".equals(sortField)) {
+            // 馆藏册数
+            column = "b.total_count";
+        } else if ("available".equals(sortField)) {
+            // 可借册数
+            column = "b.available_count";
+        } else if ("createTime".equals(sortField)) {
+            // 入库时间
+            column = "b.create_time";
+        }
+        // 在架优先，再按选择字段排序，最后用主键保证顺序稳定
+        return " ORDER BY b.status DESC, " + column + " " + dir + ", b.id DESC";
+    }
+
     // 馆藏浏览分页
     @Override
-    public List<Book> findCatalog(String keyword, Long categoryId, Integer borrowState, int offset, int limit) {
+    public List<Book> findCatalog(String keyword, Long categoryId, Integer borrowState,
+                                  String sortField, String sortDir, int offset, int limit) {
         // 参数容器
         List<Object> params = new ArrayList<Object>();
         // 构造条件
         String where = buildCatalogWhere(keyword, categoryId, borrowState, params);
-        // 完整语句，按可借优先、编号升序排列，便于读者先看到能借的书
+        // 完整语句，排序由白名单方法生成
         String sql = "SELECT b.*, c.name AS category_name FROM t_book b "
                 + "LEFT JOIN t_category c ON b.category_id = c.id " + where
-                + " ORDER BY b.status DESC, b.available_count DESC, b.book_no ASC LIMIT ?, ?";
+                + buildOrderBy(sortField, sortDir) + " LIMIT ?, ?";
         // 分页参数
         params.add(offset);
         // 每页条数
