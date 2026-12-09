@@ -23,6 +23,15 @@ public interface BorrowService {
     // 还书：更新记录、增加库存、逾期时生成罚金
     void giveBack(Long borrowId, Long operatorId);
 
+    // 按主键查询借阅记录
+    Borrow getById(Long id);
+
+    // 修改应还日期
+    void updateDueTime(Long borrowId, java.time.LocalDateTime dueTime);
+
+    // 删除借阅记录，未归还时同时回滚库存并清理罚金
+    void delete(Long borrowId);
+
     // 查询逾期未还列表
     List<Borrow> listOverdue();
 

@@ -13,6 +13,12 @@ public interface CategoryDao {
     // 查询全部分类，带图书数量统计
     List<Category> findAll();
 
+    // 分页查询分类，支持编码/名称模糊与状态筛选
+    List<Category> findPage(String keyword, Integer status, int offset, int limit);
+
+    // 统计满足条件的分类总数
+    long count(String keyword, Integer status);
+
     // 查询启用状态的分类，供下拉框使用
     List<Category> findEnabled();
 

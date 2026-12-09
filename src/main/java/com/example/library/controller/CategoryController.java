@@ -34,11 +34,22 @@ public class CategoryController {
     @Autowired
     private CategoryService categoryService;
 
-    // 列表页
+    // 列表页：关键词 + 状态筛选 + 分页
     @GetMapping("/list")
-    public String list(Model model) {
-        // 查询全部分类，带图书数量
-        model.addAttribute("rows", categoryService.listAll());
+    public String list(@RequestParam(value = "keyword", required = false) String keyword,
+                       @RequestParam(value = "status", required = false) Integer status,
+                       @RequestParam(value = "page", defaultValue = "1") int page,
+                       @RequestParam(value = "size", defaultValue = "10") int size,
+                       Model model) {
+        // 分页查询分类
+        com.example.library.common.PageResult<com.example.library.entity.Category> result =
+                categoryService.page(keyword, status, page, size);
+        // 分页结果入模型
+        model.addAttribute("page", result);
+        // 回填关键词
+        model.addAttribute("keyword", keyword);
+        // 回填状态
+        model.addAttribute("status", status);
         // 返回列表视图
         return "category/list";
     }

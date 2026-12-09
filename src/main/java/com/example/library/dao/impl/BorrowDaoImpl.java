@@ -177,6 +177,24 @@ public class BorrowDaoImpl implements BorrowDao {
                 borrow.getStatus(), borrow.getFineAmount(), borrow.getOperatorId());
     }
 
+    // 修改应还日期
+    @Override
+    public int updateDueTime(Long id, java.time.LocalDateTime dueTime) {
+        // 更新语句
+        String sql = "UPDATE t_borrow SET due_time = ? WHERE id = ?";
+        // 执行更新
+        return jdbcTemplate.update(sql, Timestamp.valueOf(dueTime), id);
+    }
+
+    // 删除借阅记录
+    @Override
+    public int deleteById(Long id) {
+        // 删除语句
+        String sql = "DELETE FROM t_borrow WHERE id = ?";
+        // 执行删除
+        return jdbcTemplate.update(sql, id);
+    }
+
     // 归还更新
     @Override
     public int updateReturn(Long id, LocalDateTime returnTime, BigDecimal fineAmount) {

@@ -68,6 +68,12 @@
             <mvc:mapping path="/borrow/save" />
             <!-- 还书只允许管理员 -->
             <mvc:mapping path="/borrow/return" />
+            <!-- 修改应还日期只允许管理员 -->
+            <mvc:mapping path="/borrow/edit" />
+            <!-- 保存应还日期只允许管理员 -->
+            <mvc:mapping path="/borrow/update" />
+            <!-- 删除借阅记录只允许管理员 -->
+            <mvc:mapping path="/borrow/delete" />
             <!-- 逾期清单是全局数据，只允许管理员 -->
             <mvc:mapping path="/borrow/overdue" />
             <!-- 罚金缴纳登记只允许管理员 -->

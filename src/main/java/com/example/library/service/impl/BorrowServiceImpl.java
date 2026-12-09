@@ -250,6 +250,75 @@ public class BorrowServiceImpl implements BorrowService {
         log.info("还书成功: borrowId={}, 逾期 {} 天, 罚金 {}, operatorId={}", borrowId, overdueDays, fine, operatorId);
     }
 
+    // 按主键查询
+    @Override
+    public Borrow getById(Long id) {
+        // 调用 DAO
+        return borrowDao.findById(id);
+    }
+
+    // 修改应还日期
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDueTime(Long borrowId, LocalDateTime dueTime) {
+        // 主键与日期必填
+        if (borrowId == null || dueTime == null) {
+            // 抛出提示
+            throw new ServiceException("请选择借阅记录并填写应还日期");
+        }
+        // 查询记录
+        Borrow borrow = borrowDao.findById(borrowId);
+        // 记录必须存在
+        if (borrow == null) {
+            // 抛出提示
+            throw new ServiceException("借阅记录不存在");
+        }
+        // 应还日期必须晚于借出时间
+        if (borrow.getBorrowTime() != null && !dueTime.isAfter(borrow.getBorrowTime())) {
+            // 抛出提示
+            throw new ServiceException("应还日期必须晚于借出时间");
+        }
+        // 执行更新
+        int affected = borrowDao.updateDueTime(borrowId, dueTime);
+        // 影响行数为 0 说明记录已被删除
+        if (affected == 0) {
+            // 抛出提示
+            throw new ServiceException("借阅记录不存在或已被删除");
+        }
+        // 记录日志
+        log.info("修改应还日期成功: borrowId={}, dueTime={}", borrowId, dueTime);
+    }
+
+    // 删除借阅记录
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long borrowId) {
+        // 主键必填
+        if (borrowId == null) {
+            // 抛出提示
+            throw new ServiceException("请选择要删除的借阅记录");
+        }
+        // 查询记录
+        Borrow borrow = borrowDao.findById(borrowId);
+        // 记录必须存在
+        if (borrow == null) {
+            // 抛出提示
+            throw new ServiceException("借阅记录不存在");
+        }
+        // 未归还的记录删除后要把库存加回，避免账实不符
+        if (borrow.getStatus() != null && borrow.getStatus() != 1) {
+            // 库存加回
+            bookDao.increaseAvailable(borrow.getBookId());
+        }
+        // 先删子表罚金，避免外键阻止删除
+        fineDao.deleteByBorrowId(borrowId);
+        // 再删借阅记录
+        borrowDao.deleteById(borrowId);
+        // 记录日志
+        log.info("删除借阅记录成功: borrowId={}, readerId={}, bookId={}", borrowId,
+                borrow.getReaderId(), borrow.getBookId());
+    }
+
     // 查询逾期列表
     @Override
     public List<Borrow> listOverdue() {

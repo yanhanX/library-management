@@ -2,6 +2,8 @@ package com.example.library.service.impl;
 
 // 导入分类实体
 import com.example.library.entity.Category;
+// 导入分页结果
+import com.example.library.common.PageResult;
 // 导入业务异常
 import com.example.library.common.ServiceException;
 // 导入分类 DAO
@@ -39,6 +41,32 @@ public class CategoryServiceImpl implements CategoryService {
     public List<Category> listAll() {
         // 调用 DAO
         return categoryDao.findAll();
+    }
+
+    // 分页查询分类
+    @Override
+    public PageResult<Category> page(String keyword, Integer status, int pageNum, int pageSize) {
+        // 页码修正
+        int page = pageNum < 1 ? 1 : pageNum;
+        // 页大小限定
+        int size = pageSize < 5 ? 10 : (pageSize > 50 ? 50 : pageSize);
+        // 偏移量
+        int offset = (page - 1) * size;
+        // 总数
+        long total = categoryDao.count(keyword, status);
+        // 总页数
+        int totalPages = total == 0 ? 1 : (int) ((total + size - 1) / size);
+        // 越界回退
+        if (page > totalPages) {
+            // 修正页码
+            page = totalPages;
+            // 重算偏移
+            offset = (page - 1) * size;
+        }
+        // 查询数据
+        List<Category> rows = categoryDao.findPage(keyword, status, offset, size);
+        // 返回分页封装
+        return new PageResult<Category>(page, size, total, rows);
     }
 
     // 查询启用分类

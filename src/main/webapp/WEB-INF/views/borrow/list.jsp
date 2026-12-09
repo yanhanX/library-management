@@ -119,23 +119,34 @@
                 </td>
                 <%-- 罚金金额 --%>
                 <td>${b.fineAmount}</td>
-                <%-- 操作：未归还时可办理归还 --%>
+                <%-- 操作：管理员可归还、编辑应还日期、删除记录 --%>
                 <td>
-                    <%-- 借出或逾期状态显示归还按钮 --%>
-                    <c:if test="${b.status != 1}">
-                        <%-- 归还表单，POST --%>
-                        <c:if test="${sessionScope.loginUser.role == 0}">
-<form action="${ctx}/borrow/return" method="post" class="d-inline"
-                              onsubmit="return confirm('确认办理归还吗？');">
+                    <%-- 管理员专属操作 --%>
+                    <c:if test="${sessionScope.loginUser.role == 0}">
+                        <%-- 未归还时可办理归还 --%>
+                        <c:if test="${b.status != 1}">
+                            <%-- 归还表单 --%>
+                            <form action="${ctx}/borrow/return" method="post" class="d-inline"
+                                  onsubmit="return confirm('确认办理归还吗？');">
+                                <%-- 记录主键 --%>
+                                <input type="hidden" name="id" value="${b.id}">
+                                <%-- 归还按钮 --%>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">归还</button>
+                            </form>
+                        </c:if>
+                        <%-- 编辑应还日期 --%>
+                        <a class="op-link" href="${ctx}/borrow/edit?id=${b.id}">编辑</a>
+                        <%-- 删除记录 --%>
+                        <form action="${ctx}/borrow/delete" method="post" class="d-inline"
+                              onsubmit="return confirm('确认删除这条借阅记录吗？未归还会自动回滚库存，罚金记录一并删除。');">
                             <%-- 记录主键 --%>
                             <input type="hidden" name="id" value="${b.id}">
-                            <%-- 归还按钮 --%>
-                            <button type="submit" class="btn btn-sm btn-outline-primary">归还</button>
+                            <%-- 删除按钮 --%>
+                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">删除</button>
                         </form>
-</c:if>
                     </c:if>
-                    <%-- 已归还时显示提示 --%>
-                    <c:if test="${b.status == 1}">
+                    <%-- 读者只能查看，无操作 --%>
+                    <c:if test="${sessionScope.loginUser.role != 0}">
                         <%-- 占位横线 --%>
                         <span class="text-muted">—</span>
                     </c:if>

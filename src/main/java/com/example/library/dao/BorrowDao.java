@@ -29,6 +29,12 @@ public interface BorrowDao {
     // 归还更新：写归还时间、状态与罚金
     int updateReturn(Long id, java.time.LocalDateTime returnTime, BigDecimal fineAmount);
 
+    // 修改应还日期，管理员调整借期用
+    int updateDueTime(Long id, java.time.LocalDateTime dueTime);
+
+    // 删除借阅记录
+    int deleteById(Long id);
+
     // 统计读者在借册数
     long countActiveByReader(Long readerId);
 

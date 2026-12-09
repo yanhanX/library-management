@@ -169,6 +169,15 @@ public class FineDaoImpl implements FineDao {
         return n == null ? 0L : n;
     }
 
+    // 按借阅记录删除罚金
+    @Override
+    public int deleteByBorrowId(Long borrowId) {
+        // 删除语句
+        String sql = "DELETE FROM t_fine WHERE borrow_id = ?";
+        // 执行删除
+        return jdbcTemplate.update(sql, borrowId);
+    }
+
     // 标记已缴
     @Override
     public int pay(Long id) {

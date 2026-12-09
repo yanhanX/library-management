@@ -14,6 +14,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 // 导入列表接口
 import java.util.List;
+// 导入可变列表
+import java.util.ArrayList;
 
 /**
  * 分类 DAO 实现。
@@ -58,6 +60,63 @@ public class CategoryDaoImpl implements CategoryDao {
                 + "LEFT JOIN t_book b ON b.category_id = c.id GROUP BY c.id ORDER BY c.code";
         // 执行查询
         return jdbcTemplate.query(sql, CATEGORY_MAPPER);
+    }
+
+    // 分类查询条件，供分页与计数复用
+    private String buildWhere(String keyword, Integer status, List<Object> params) {
+        // 基础条件
+        StringBuilder where = new StringBuilder(" WHERE 1 = 1 ");
+        // 编码或名称模糊匹配
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            // 追加条件
+            where.append(" AND (c.code LIKE ? OR c.name LIKE ?) ");
+            // 编码参数
+            params.add("%" + keyword.trim() + "%");
+            // 名称参数
+            params.add("%" + keyword.trim() + "%");
+        }
+        // 状态筛选
+        if (status != null && status >= 0) {
+            // 追加状态条件
+            where.append(" AND c.status = ? ");
+            // 状态参数
+            params.add(status);
+        }
+        // 返回条件
+        return where.toString();
+    }
+
+    // 分页查询分类
+    @Override
+    public List<Category> findPage(String keyword, Integer status, int offset, int limit) {
+        // 参数容器
+        List<Object> params = new ArrayList<Object>();
+        // 条件片段
+        String where = buildWhere(keyword, status, params);
+        // 子查询统计图书数量，避免分组影响分页
+        String sql = "SELECT c.*, (SELECT COUNT(*) FROM t_book b WHERE b.category_id = c.id) AS book_count "
+                + "FROM t_category c " + where + " ORDER BY c.code LIMIT ?, ?";
+        // 分页参数
+        params.add(offset);
+        // 每页条数
+        params.add(limit);
+        // 执行查询
+        return jdbcTemplate.query(sql, CATEGORY_MAPPER, params.toArray());
+    }
+
+    // 统计分类总数
+    @Override
+    public long count(String keyword, Integer status) {
+        // 参数容器
+        List<Object> params = new ArrayList<Object>();
+        // 条件片段
+        String where = buildWhere(keyword, status, params);
+        // 计数语句
+        String sql = "SELECT COUNT(*) FROM t_category c " + where;
+        // 查询结果
+        Long n = jdbcTemplate.queryForObject(sql, Long.class, params.toArray());
+        // 空值保护
+        return n == null ? 0L : n;
     }
 
     // 查询启用分类

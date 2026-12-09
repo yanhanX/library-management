@@ -30,6 +30,9 @@ public interface FineDao {
     // 标记罚金已缴
     int pay(Long id);
 
+    // 按借阅记录删除关联罚金，删除借阅前清理
+    int deleteByBorrowId(Long borrowId);
+
     // 统计读者未缴罚金合计
     BigDecimal sumUnpaidByReader(Long readerId);
 

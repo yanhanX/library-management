@@ -34,6 +34,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 // 导入会话
 import javax.servlet.http.HttpSession;
+// 导入时间类型
+import java.time.LocalDateTime;
+// 导入日期格式化
+import java.time.format.DateTimeFormatter;
 
 /**
  * 借阅控制器。
@@ -153,6 +157,66 @@ public class BorrowController {
             ra.addFlashAttribute("err", e.getMessage());
         }
         // 回借阅列表
+        return "redirect:/borrow/list";
+    }
+
+    // 编辑应还日期
+    @GetMapping("/edit")
+    public String edit(@RequestParam("id") Long id, Model model, RedirectAttributes ra) {
+        // 查询记录
+        Borrow borrow = borrowService.getById(id);
+        // 不存在时回列表
+        if (borrow == null) {
+            // 闪存提示
+            ra.addFlashAttribute("err", "借阅记录不存在");
+            // 回列表
+            return "redirect:/borrow/list";
+        }
+        // 记录入模型
+        model.addAttribute("borrow", borrow);
+        // 应还日期格式化为 datetime-local 需要的文本
+        model.addAttribute("dueTimeText", borrow.getDueTime() == null ? ""
+                : borrow.getDueTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")));
+        // 返回编辑页
+        return "borrow/edit";
+    }
+
+    // 保存应还日期
+    @PostMapping("/update")
+    public String update(@RequestParam("id") Long id,
+                         @RequestParam(value = "dueTime", required = false) String dueTime,
+                         RedirectAttributes ra) {
+        // 执行修改
+        try {
+            // 解析日期，空值交给业务层报错
+            LocalDateTime parsed = (dueTime == null || dueTime.trim().isEmpty())
+                    ? null : LocalDateTime.parse(dueTime);
+            // 调用业务
+            borrowService.updateDueTime(id, parsed);
+            // 成功提示
+            ra.addFlashAttribute("msg", "应还日期已更新");
+        } catch (Exception e) {
+            // 失败提示
+            ra.addFlashAttribute("err", "保存失败：" + e.getMessage());
+        }
+        // 回列表
+        return "redirect:/borrow/list";
+    }
+
+    // 删除借阅记录
+    @PostMapping("/delete")
+    public String delete(@RequestParam("id") Long id, RedirectAttributes ra) {
+        // 执行删除
+        try {
+            // 调用业务
+            borrowService.delete(id);
+            // 成功提示
+            ra.addFlashAttribute("msg", "借阅记录已删除");
+        } catch (Exception e) {
+            // 失败提示
+            ra.addFlashAttribute("err", e.getMessage());
+        }
+        // 回列表
         return "redirect:/borrow/list";
     }
 
