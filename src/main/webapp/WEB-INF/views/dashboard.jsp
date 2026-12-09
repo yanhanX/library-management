@@ -12,6 +12,10 @@
     <div>
         <%-- 标题 --%>
         <h2>首页看板</h2>
+    <%-- 普通账号只看本人经办数据 --%>
+    <c:if test="${data.scopeMine}">
+        <span class="text-muted" style="font-size:12.5px;">借阅与罚金仅统计本人经办</span>
+    </c:if>
         <%-- 说明 --%>
         <div class="sub">馆藏与借阅的整体运行情况</div>
     </div>
@@ -96,7 +100,7 @@
             <%-- 数值 --%>
             <div class="stat-value">${data.borrowTotal}<small>笔</small></div>
             <%-- 说明 --%>
-            <div class="stat-foot">历史全部借阅记录</div>
+            <div class="stat-foot">${data.scopeMine ? '本人经办的借阅记录' : '历史全部借阅记录'}</div>
         </div>
     </div>
     <%-- 当前在借 --%>
@@ -108,7 +112,7 @@
             <%-- 数值 --%>
             <div class="stat-value">${data.borrowActive}<small>笔</small></div>
             <%-- 说明 --%>
-            <div class="stat-foot">尚未归还的借阅记录</div>
+            <div class="stat-foot">${data.scopeMine ? '本人经办尚未归还' : '尚未归还的借阅记录'}</div>
         </div>
     </div>
     <%-- 逾期未还 --%>
@@ -120,7 +124,7 @@
             <%-- 数值 --%>
             <div class="stat-value text-danger">${data.overdueTotal}<small>笔</small></div>
             <%-- 说明 --%>
-            <div class="stat-foot">已超过应还日期的记录</div>
+            <div class="stat-foot">${data.scopeMine ? '本人经办已逾期' : '已超过应还日期的记录'}</div>
         </div>
     </div>
     <%-- 未缴罚金 --%>
@@ -132,7 +136,7 @@
             <%-- 数值 --%>
             <div class="stat-value">￥${data.unpaidFine}</div>
             <%-- 说明 --%>
-            <div class="stat-foot">待读者缴纳的金额合计</div>
+            <div class="stat-foot">${data.scopeMine ? '本人经办产生的未缴罚金' : '待读者缴纳的金额合计'}</div>
         </div>
     </div>
 </div>

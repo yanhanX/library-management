@@ -92,6 +92,38 @@ public class FineDaoImpl implements FineDao {
         return list.isEmpty() ? null : list.get(0);
     }
 
+    // 按主键查询
+    @Override
+    public Fine findById(Long id) {
+        // 参数为空直接返回
+        if (id == null) {
+            // 空结果
+            return null;
+        }
+        // 查询语句
+        String sql = "SELECT * FROM t_fine WHERE id = ?";
+        // 执行查询
+        List<Fine> list = jdbcTemplate.query(sql, FINE_MAPPER, id);
+        // 返回第一条或空
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    // 查询罚金对应借阅的经办人
+    @Override
+    public Long findOperatorIdByFineId(Long fineId) {
+        // 参数为空直接返回
+        if (fineId == null) {
+            // 空结果
+            return null;
+        }
+        // 通过借阅表关联经办人
+        String sql = "SELECT b.operator_id FROM t_fine f LEFT JOIN t_borrow b ON f.borrow_id = b.id WHERE f.id = ?";
+        // 执行查询
+        List<Long> list = jdbcTemplate.queryForList(sql, Long.class, fineId);
+        // 返回第一条或空
+        return list.isEmpty() ? null : list.get(0);
+    }
+
     // 分页查询
     @Override
     public List<Fine> findPage(Integer status, Long operatorId, int offset, int limit) {
@@ -181,6 +213,18 @@ public class FineDaoImpl implements FineDao {
         String sql = "SELECT COALESCE(SUM(amount), 0) FROM t_fine WHERE status = 0";
         // 查询结果
         BigDecimal n = jdbcTemplate.queryForObject(sql, BigDecimal.class);
+        // 空值保护
+        return n == null ? BigDecimal.ZERO : n;
+    }
+
+    // 某账号经办的未缴罚金
+    @Override
+    public BigDecimal sumUnpaidByOperator(Long operatorId) {
+        // 通过借阅表关联经办人
+        String sql = "SELECT COALESCE(SUM(f.amount), 0) FROM t_fine f "
+                + "LEFT JOIN t_borrow b ON f.borrow_id = b.id WHERE f.status = 0 AND b.operator_id = ?";
+        // 查询结果
+        BigDecimal n = jdbcTemplate.queryForObject(sql, BigDecimal.class, operatorId);
         // 空值保护
         return n == null ? BigDecimal.ZERO : n;
     }

@@ -20,8 +20,8 @@ public interface BorrowService {
     // 借书：新增借阅记录并扣减库存
     void borrow(Long bookId, Long readerId, Long operatorId);
 
-    // 还书：更新记录、增加库存、逾期时生成罚金
-    void giveBack(Long borrowId, Long operatorId);
+    // 还书：更新记录、增加库存、逾期时生成罚金；非管理员只能归还自己经办的记录
+    void giveBack(Long borrowId, Long operatorId, boolean admin);
 
     // 查询逾期未还列表
     List<Borrow> listOverdue();
@@ -29,6 +29,6 @@ public interface BorrowService {
     // 分页查询罚金记录；operatorId 非空时只查该账号经办的借阅产生的罚金
     PageResult<Fine> pageFine(Integer status, Long operatorId, int pageNum, int pageSize);
 
-    // 标记罚金已缴
-    void payFine(Long fineId);
+    // 标记罚金已缴；非管理员只能缴纳自己经办的罚金
+    void payFine(Long fineId, Long operatorId, boolean admin);
 }

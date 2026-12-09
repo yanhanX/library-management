@@ -59,6 +59,15 @@ public interface BorrowDao {
     // 统计已还笔数
     long countReturned();
 
+    // 统计某账号经办的借阅总笔数
+    long countAllByOperator(Long operatorId);
+
+    // 统计某账号经办的在借笔数
+    long countBorrowingByOperator(Long operatorId);
+
+    // 统计某账号经办的逾期笔数
+    long countOverdueByOperator(Long operatorId);
+
     // 统计罚金总额
     BigDecimal sumFine();
 

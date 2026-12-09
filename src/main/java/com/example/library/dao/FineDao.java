@@ -18,6 +18,12 @@ public interface FineDao {
     // 按借阅记录查询罚金
     Fine findByBorrowId(Long borrowId);
 
+    // 按罚金主键查询，用于校验经办人归属
+    Fine findById(Long id);
+
+    // 查询罚金对应借阅的经办人，普通账号只能操作自己的记录
+    Long findOperatorIdByFineId(Long fineId);
+
     // 分页查询罚金列表；operatorId 非空时只查该账号经办的借阅产生的罚金
     List<Fine> findPage(Integer status, Long operatorId, int offset, int limit);
 
@@ -32,4 +38,7 @@ public interface FineDao {
 
     // 统计未缴罚金总额
     BigDecimal sumUnpaid();
+
+    // 统计某账号经办的借阅产生的未缴罚金
+    BigDecimal sumUnpaidByOperator(Long operatorId);
 }

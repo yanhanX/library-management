@@ -186,7 +186,7 @@ public class BorrowServiceImpl implements BorrowService {
     // 还书
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void giveBack(Long borrowId, Long operatorId) {
+    public void giveBack(Long borrowId, Long operatorId, boolean admin) {
         // 借阅记录必填
         if (borrowId == null) {
             // 抛出异常
@@ -198,6 +198,12 @@ public class BorrowServiceImpl implements BorrowService {
         if (borrow == null) {
             // 抛出异常
             throw new ServiceException("借阅记录不存在");
+        }
+        // 普通账号只能归还自己经办的记录，防止改 id 操作他人数据
+        if (!admin && (operatorId == null || borrow.getOperatorId() == null
+                || !operatorId.equals(borrow.getOperatorId()))) {
+            // 拒绝越权
+            throw new ServiceException("只能归还自己经办的借阅记录");
         }
         // 已归还的记录不能重复归还
         if (borrow.getStatus() != null && borrow.getStatus() == 1) {
@@ -288,11 +294,28 @@ public class BorrowServiceImpl implements BorrowService {
     // 缴纳罚金
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void payFine(Long fineId) {
+    public void payFine(Long fineId, Long operatorId, boolean admin) {
         // 编号必填
         if (fineId == null) {
             // 抛出异常
             throw new ServiceException("请选择罚金记录");
+        }
+        // 罚金记录必须存在
+        Fine fine = fineDao.findById(fineId);
+        // 不存在时给出提示
+        if (fine == null) {
+            // 抛出异常
+            throw new ServiceException("罚金记录不存在");
+        }
+        // 普通账号只能缴纳自己经办的罚金
+        if (!admin) {
+            // 查询对应借阅的经办人
+            Long fineOperator = fineDao.findOperatorIdByFineId(fineId);
+            // 经办人不匹配则拒绝
+            if (operatorId == null || fineOperator == null || !operatorId.equals(fineOperator)) {
+                // 拒绝越权
+                throw new ServiceException("只能缴纳自己经办的罚金");
+            }
         }
         // 执行更新，返回 0 表示记录不存在或已缴
         int affected = fineDao.pay(fineId);

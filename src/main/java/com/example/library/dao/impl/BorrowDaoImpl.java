@@ -283,6 +283,39 @@ public class BorrowDaoImpl implements BorrowDao {
         return n == null ? 0L : n;
     }
 
+    // 某账号经办的借阅总笔数
+    @Override
+    public long countAllByOperator(Long operatorId) {
+        // 计数语句
+        String sql = "SELECT COUNT(*) FROM t_borrow WHERE operator_id = ?";
+        // 查询结果
+        Long n = jdbcTemplate.queryForObject(sql, Long.class, operatorId);
+        // 空值保护
+        return n == null ? 0L : n;
+    }
+
+    // 某账号经办的在借笔数
+    @Override
+    public long countBorrowingByOperator(Long operatorId) {
+        // 计数语句
+        String sql = "SELECT COUNT(*) FROM t_borrow WHERE status IN (0, 2) AND operator_id = ?";
+        // 查询结果
+        Long n = jdbcTemplate.queryForObject(sql, Long.class, operatorId);
+        // 空值保护
+        return n == null ? 0L : n;
+    }
+
+    // 某账号经办的逾期笔数
+    @Override
+    public long countOverdueByOperator(Long operatorId) {
+        // 计数语句
+        String sql = "SELECT COUNT(*) FROM t_borrow WHERE status = 2 AND operator_id = ?";
+        // 查询结果
+        Long n = jdbcTemplate.queryForObject(sql, Long.class, operatorId);
+        // 空值保护
+        return n == null ? 0L : n;
+    }
+
     // 已还笔数
     @Override
     public long countReturned() {

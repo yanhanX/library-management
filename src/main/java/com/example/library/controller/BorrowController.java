@@ -151,7 +151,7 @@ public class BorrowController {
         // 执行还书
         try {
             // 调用业务
-            borrowService.giveBack(id, operator == null ? null : operator.getId());
+            borrowService.giveBack(id, operator == null ? null : operator.getId(), isAdmin(session));
             // 成功提示
             ra.addFlashAttribute("msg", "归还成功");
         } catch (Exception e) {
@@ -207,7 +207,10 @@ public class BorrowController {
         // 执行缴纳
         try {
             // 调用业务
-            borrowService.payFine(id);
+            // 取当前登录人用于归属校验
+            User operator = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
+            // 非管理员只能缴纳自己的罚金
+            borrowService.payFine(id, operator == null ? null : operator.getId(), isAdmin(session));
             // 成功提示
             ra.addFlashAttribute("msg", "罚金已登记缴纳");
         } catch (Exception e) {
