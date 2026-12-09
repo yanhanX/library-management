@@ -2302,6 +2302,29 @@ html[data-theme="dark"] .gsel-btn {
 
 /* 平板适配起点 */
 @media (max-width: 992px) {
+    /* 窄屏表格改为横向滚动，列不再被硬压扁 */
+    .table-card {
+        /* 内容超宽时可横向滚动 */
+        overflow-x: auto;
+        /* 滚动更顺滑 */
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* 给表格一个最小宽度，保证每列可读 */
+    .table-card table {
+        /* 10 列页面在窄屏下横向滚动，而不是挤成一条条 */
+        min-width: 860px;
+    }
+
+    /* 筛选栏控件在窄屏下按比例铺开，避免固定宽度把按钮挤到下一行 */
+    .filter-bar .form-control,
+    .filter-bar .gsel {
+        /* 自适应宽度，允许收缩与换行 */
+        flex: 1 1 150px;
+        /* 覆盖脚本写入的行内宽度 */
+        width: auto !important;
+    }
+
     /* 小屏图标条下不做拉伸，保持紧凑排列 */
     .menu-group-fill {
         /* 取消弹性伸展 */
