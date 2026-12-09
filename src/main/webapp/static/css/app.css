@@ -2178,6 +2178,8 @@ html[data-theme="dark"] .form-select {
     min-width: 150px;
     /* 最大高度，超出滚动 */
     max-height: 268px;
+    /* 面板滚到底时不要把滚动链传给页面 */
+    overscroll-behavior: contain;
     /* 纵向滚动 */
     overflow-y: auto;
     /* 默认透明 */

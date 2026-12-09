@@ -234,15 +234,9 @@
             }
         });
 
-        // 页面滚动时收起，避免面板错位；面板内部滚动不关闭，否则选项滚不动
-        window.addEventListener('scroll', function (e) {
-            // 事件目标在面板或容器内部时，说明是在滚选项，保持打开
-            if (wrap.contains(e.target)) {
-                return;
-            }
-            // 页面或其它区域滚动才收起
-            close();
-        }, true);
+        // 面板用 absolute 定位，页面滚动时会跟随控件移动，无需因滚动关闭
+        // 之前的滚动关闭会把面板自身的滚动和短面板的页面滚动都误判，这里彻底移除
+
 
         // 初始化文字
         syncLabel();
