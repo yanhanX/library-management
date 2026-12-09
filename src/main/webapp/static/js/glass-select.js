@@ -219,12 +219,6 @@
         // 原生下拉变化时同步文字
         select.addEventListener('change', syncLabel);
 
-        // 面板内部滚轮只滚选项，不触发页面滚动关闭
-        panel.addEventListener('wheel', function (e) {
-            // 阻止冒泡，避免被 window 的 scroll 监听误判
-            e.stopPropagation();
-        }, { passive: true });
-
         // 点击外部收起
         document.addEventListener('mousedown', function (e) {
             // 点在容器外才收起
