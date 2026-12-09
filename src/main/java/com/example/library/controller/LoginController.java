@@ -104,9 +104,9 @@ public class LoginController {
         User user = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
         // 放入模型显示登录人
         model.addAttribute("currentUser", user);
-        // 普通账号只统计本人经办，管理员统计全馆
+        // 读者只统计自己的数据，管理员统计全馆
         Map<String, Object> data = reportService.dashboard(
-                user != null && user.isAdmin() ? null : (user == null ? null : user.getId()));
+                user == null || user.isAdmin() ? null : user.getReaderId());
         // 放入模型
         model.addAttribute("data", data);
         // 返回看板视图

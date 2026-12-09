@@ -7,12 +7,13 @@
     <%-- 标题 --%>
     <h2>${empty scopeTitle ? '借阅管理' : scopeTitle}</h2>
     <%-- 借书入口 --%>
-    <a class="btn btn-sm btn-primary" href="${ctx}/borrow/form">办理借书</a>
+    <%-- 办理借书只对管理员开放 --%>
+    <c:if test="${sessionScope.loginUser.role == 0}">
+        <a class="btn btn-sm btn-primary" href="${ctx}/borrow/form">办理借书</a>
+    </c:if>
 </div>
 <%-- 查询条件 --%>
 <form class="filter-bar" action="${ctx}/borrow/list" method="get">
-    <%-- 保持当前数据范围：1 只看我的，0 看全部 --%>
-    <input type="hidden" name="mine" value="${mine ? 1 : 0}">
     <%-- 关键词：书名/读者姓名/证号 --%>
     <input type="text" class="form-control form-control-sm" style="width:240px" name="keyword"
            value="${keyword}" placeholder="书名 / 读者姓名 / 证号">
@@ -39,7 +40,7 @@
     <%-- 查询 --%>
     <button class="btn btn-sm btn-primary" type="submit">查询</button>
     <%-- 重置 --%>
-    <a class="btn btn-sm btn-outline-secondary" href="${ctx}/borrow/list?mine=${mine ? 1 : 0}">重置</a>
+    <a class="btn btn-sm btn-outline-secondary" href="${ctx}/borrow/list">重置</a>
 </form>
 <%-- 表格容器 --%>
 <div class="table-card">
@@ -123,15 +124,15 @@
                     <%-- 借出或逾期状态显示归还按钮 --%>
                     <c:if test="${b.status != 1}">
                         <%-- 归还表单，POST --%>
-                        <form action="${ctx}/borrow/return" method="post" class="d-inline"
+                        <c:if test="${sessionScope.loginUser.role == 0}">
+<form action="${ctx}/borrow/return" method="post" class="d-inline"
                               onsubmit="return confirm('确认办理归还吗？');">
                             <%-- 记录主键 --%>
                             <input type="hidden" name="id" value="${b.id}">
-                            <%-- 保持“我的/全部”范围 --%>
-                            <input type="hidden" name="mine" value="${mine ? 1 : 0}">
                             <%-- 归还按钮 --%>
                             <button type="submit" class="btn btn-sm btn-outline-primary">归还</button>
                         </form>
+</c:if>
                     </c:if>
                     <%-- 已归还时显示提示 --%>
                     <c:if test="${b.status == 1}">
@@ -154,7 +155,6 @@
                 <%-- 关键词 --%>
                 <c:param name="keyword" value="${keyword}" />
                 <%-- 状态 --%>
-                <c:param name="mine" value="${mine ? 1 : 0}" />
                 <c:param name="status" value="${status}" />
                 <%-- 页大小 --%>
                 <c:param name="size" value="${page.pageSize}" />
@@ -169,7 +169,6 @@
                 <%-- 关键词 --%>
                 <c:param name="keyword" value="${keyword}" />
                 <%-- 状态 --%>
-                <c:param name="mine" value="${mine ? 1 : 0}" />
                 <c:param name="status" value="${status}" />
                 <%-- 页大小 --%>
                 <c:param name="size" value="${page.pageSize}" />

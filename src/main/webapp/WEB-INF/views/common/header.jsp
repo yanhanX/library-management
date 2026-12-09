@@ -114,69 +114,74 @@
                 <span class="menu-text">首页看板</span>
             </a>
         </div>
-        <%-- 第二组：我的，只显示当前账号自己的记录 --%>
-        <div class="menu-group">
+        <%-- 第二组：我的，仅读者可见，整组撑开铺满 --%>
+        <c:if test="${sessionScope.loginUser.role != 0}">
+        <div class="menu-group menu-group-fill">
             <%-- 分组标题 --%>
             <div class="menu-title">我的</div>
-            <%-- 我的借阅：普通账号强制只看自己，管理员点这个也只显示自己经办 --%>
-            <a class="menu-item ${(fn:contains(uri, '/borrow/list') and (isMine or sessionScope.loginUser.role != 0)) ? 'active' : ''}"
-               href="${ctx}/borrow/list?mine=1">
+            <%-- 我的借阅：读者按 reader_id 过滤，管理员点进来也是全部 --%>
+            <a class="menu-item ${fn:contains(uri, '/borrow/list') ? 'active' : ''}" href="${ctx}/borrow/list">
                 <%-- 图标 --%>
                 <i class="menu-icon">⇄</i>
                 <%-- 文字 --%>
                 <span class="menu-text">我的借阅</span>
             </a>
-            <%-- 我的罚金：只看自己经办的借阅产生的罚金 --%>
-            <a class="menu-item ${(fn:contains(uri, '/borrow/fine') and (isMine or sessionScope.loginUser.role != 0)) ? 'active' : ''}"
-               href="${ctx}/borrow/fine?mine=1">
+            <%-- 我的罚金：读者只看自己的罚金 --%>
+            <a class="menu-item ${fn:contains(uri, '/borrow/fine') ? 'active' : ''}" href="${ctx}/borrow/fine">
                 <%-- 图标 --%>
                 <i class="menu-icon">¥</i>
                 <%-- 文字 --%>
                 <span class="menu-text">我的罚金</span>
             </a>
         </div>
-        <%-- 第三组：管理员专区，仅管理员可见；业务办理也归管理员 --%>
+        </c:if>
+        <%-- 第三组：管理员专区，仅管理员可见 --%>
         <c:if test="${sessionScope.loginUser.role == 0}">
             <%-- 分组容器，整组撑开并等距铺满 --%>
             <div class="menu-group menu-group-fill">
                 <%-- 分组标题 --%>
                 <div class="menu-title">管理员专区</div>
-                <%-- 全部借阅：不带 mine 参数，显示所有人经办的记录 --%>
-                <a class="menu-item ${(fn:contains(uri, '/borrow/list') and not isMine) ? 'active' : ''}"
-                   href="${ctx}/borrow/list">
+                <%-- 办理借书：管理员代读者借书 --%>
+                <a class="menu-item ${fn:contains(uri, '/borrow/form') ? 'active' : ''}" href="${ctx}/borrow/form">
+                    <%-- 图标 --%>
+                    <i class="menu-icon">＋</i>
+                    <%-- 文字 --%>
+                    <span class="menu-text">办理借书</span>
+                </a>
+                <%-- 借阅管理：全部借阅记录 --%>
+                <a class="menu-item ${fn:contains(uri, '/borrow/list') ? 'active' : ''}" href="${ctx}/borrow/list">
                     <%-- 图标 --%>
                     <i class="menu-icon">≡</i>
                     <%-- 文字 --%>
-                    <span class="menu-text">全部借阅</span>
+                    <span class="menu-text">借阅管理</span>
                 </a>
-                <%-- 全部罚金：显示所有罚金记录 --%>
-                <a class="menu-item ${(fn:contains(uri, '/borrow/fine') and not isMine) ? 'active' : ''}"
-                   href="${ctx}/borrow/fine">
+                <%-- 罚金管理：全部罚金记录与缴纳登记 --%>
+                <a class="menu-item ${fn:contains(uri, '/borrow/fine') ? 'active' : ''}" href="${ctx}/borrow/fine">
                     <%-- 图标 --%>
                     <i class="menu-icon">￥</i>
                     <%-- 文字 --%>
-                    <span class="menu-text">全部罚金</span>
+                    <span class="menu-text">罚金管理</span>
                 </a>
-                <%-- 图书管理：维护馆藏，管理员职责 --%>
-                <a class="menu-item ${fn:contains(uri, '/book/') ? 'active' : ''}" href="${ctx}/book/list">
+                <%-- 逾期清单 --%>
+                <a class="menu-item ${fn:contains(uri, '/borrow/overdue') ? 'active' : ''}" href="${ctx}/borrow/overdue">
                     <%-- 图标 --%>
-                    <i class="menu-icon">▤</i>
+                    <i class="menu-icon">◷</i>
                     <%-- 文字 --%>
-                    <span class="menu-text">图书管理</span>
+                    <span class="menu-text">逾期清单</span>
                 </a>
-                <%-- 读者管理：维护读者档案，管理员职责 --%>
+                <%-- 读者管理：查看自助注册的读者并维护档案 --%>
                 <a class="menu-item ${fn:contains(uri, '/reader/') ? 'active' : ''}" href="${ctx}/reader/list">
                     <%-- 图标 --%>
                     <i class="menu-icon">◍</i>
                     <%-- 文字 --%>
                     <span class="menu-text">读者管理</span>
                 </a>
-                <%-- 逾期清单：全局逾期处理，管理员职责 --%>
-                <a class="menu-item ${fn:contains(uri, '/borrow/overdue') ? 'active' : ''}" href="${ctx}/borrow/overdue">
+                <%-- 图书管理 --%>
+                <a class="menu-item ${fn:contains(uri, '/book/') ? 'active' : ''}" href="${ctx}/book/list">
                     <%-- 图标 --%>
-                    <i class="menu-icon">◷</i>
+                    <i class="menu-icon">▤</i>
                     <%-- 文字 --%>
-                    <span class="menu-text">逾期清单</span>
+                    <span class="menu-text">图书管理</span>
                 </a>
                 <%-- 图书分类 --%>
                 <a class="menu-item ${fn:contains(uri, '/category/') ? 'active' : ''}" href="${ctx}/category/list">

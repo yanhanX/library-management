@@ -11,8 +11,6 @@
 </div>
 <%-- 查询条件 --%>
 <form class="filter-bar" action="${ctx}/borrow/fine" method="get">
-    <%-- 保持当前数据范围：1 只看我的，0 看全部 --%>
-    <input type="hidden" name="mine" value="${mine ? 1 : 0}">
     <%-- 状态筛选 --%>
     <select class="form-select form-select-sm" style="width:150px" name="status">
         <%-- 全部 --%>
@@ -34,7 +32,7 @@
     <%-- 查询 --%>
     <button class="btn btn-sm btn-primary" type="submit">查询</button>
     <%-- 重置 --%>
-    <a class="btn btn-sm btn-outline-secondary" href="${ctx}/borrow/fine?mine=${mine ? 1 : 0}">重置</a>
+    <a class="btn btn-sm btn-outline-secondary" href="${ctx}/borrow/fine">重置</a>
 </form>
 <%-- 表格容器 --%>
 <div class="table-card">
@@ -105,15 +103,15 @@
                     <%-- 未缴时提供登记缴纳 --%>
                     <c:if test="${f.status == 0}">
                         <%-- 缴纳表单 --%>
-                        <form action="${ctx}/borrow/fine/pay" method="post" class="d-inline"
+                        <c:if test="${sessionScope.loginUser.role == 0}">
+<form action="${ctx}/borrow/fine/pay" method="post" class="d-inline"
                               onsubmit="return confirm('确认登记该笔罚金已缴纳吗？');">
                             <%-- 主键 --%>
                             <input type="hidden" name="id" value="${f.id}">
-                            <%-- 保持“我的/全部”范围 --%>
-                            <input type="hidden" name="mine" value="${mine ? 1 : 0}">
                             <%-- 按钮 --%>
                             <button type="submit" class="btn btn-sm btn-outline-success">登记缴纳</button>
                         </form>
+</c:if>
                     </c:if>
                     <%-- 已缴显示横线 --%>
                     <c:if test="${f.status == 1}">
@@ -134,7 +132,6 @@
             <%-- 上一页地址 --%>
             <c:url var="prevUrl" value="/borrow/fine">
                 <%-- 状态 --%>
-                <c:param name="mine" value="${mine ? 1 : 0}" />
                 <c:param name="status" value="${status}" />
                 <%-- 页大小 --%>
                 <c:param name="size" value="${page.pageSize}" />
@@ -147,7 +144,6 @@
             <%-- 下一页地址 --%>
             <c:url var="nextUrl" value="/borrow/fine">
                 <%-- 状态 --%>
-                <c:param name="mine" value="${mine ? 1 : 0}" />
                 <c:param name="status" value="${status}" />
                 <%-- 页大小 --%>
                 <c:param name="size" value="${page.pageSize}" />

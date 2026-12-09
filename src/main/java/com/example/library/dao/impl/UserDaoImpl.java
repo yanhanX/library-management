@@ -51,6 +51,13 @@ public class UserDaoImpl implements UserDao {
         user.setEmail(rs.getString("email"));
         // 角色
         user.setRole(rs.getInt("role"));
+        // 绑定的读者档案编号，管理员为空
+        long readerId = rs.getLong("reader_id");
+        // 非 0 说明有绑定
+        if (!rs.wasNull()) {
+            // 写入编号
+            user.setReaderId(readerId);
+        }
         // 状态
         user.setStatus(rs.getInt("status"));
         // 失败次数
@@ -169,11 +176,21 @@ public class UserDaoImpl implements UserDao {
     @Override
     public int insert(User user) {
         // 插入语句：密码字段只写入密文与盐，注册手机号唯一
-        String sql = "INSERT INTO t_user (username, password, salt, real_name, id_card, phone, email, role, status, "
-                + "fail_count, create_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW())";
-        // 执行插入，注册的旧 email 字段保持为空
+        String sql = "INSERT INTO t_user (username, password, salt, real_name, id_card, phone, email, role, reader_id, "
+                + "status, fail_count, create_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW())";
+        // 执行插入，注册的旧 email 字段保持为空，读者编号由后续步骤回写
         return jdbcTemplate.update(sql, user.getUsername(), user.getPassword(), user.getSalt(),
-                user.getRealName(), user.getIdCard(), user.getPhone(), user.getEmail(), user.getRole(), user.getStatus());
+                user.getRealName(), user.getIdCard(), user.getPhone(), user.getEmail(), user.getRole(),
+                user.getReaderId(), user.getStatus());
+    }
+
+    // 绑定读者档案
+    @Override
+    public int updateReaderId(Long userId, Long readerId) {
+        // 更新语句
+        String sql = "UPDATE t_user SET reader_id = ?, update_time = NOW() WHERE id = ?";
+        // 执行更新
+        return jdbcTemplate.update(sql, readerId, userId);
     }
 
     // 统计用户总数

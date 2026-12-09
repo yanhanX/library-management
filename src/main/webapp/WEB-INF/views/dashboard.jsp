@@ -12,9 +12,9 @@
     <div>
         <%-- 标题 --%>
         <h2>首页看板</h2>
-    <%-- 普通账号只看本人经办数据 --%>
+    <%-- 读者只看自己的数据 --%>
     <c:if test="${data.scopeMine}">
-        <span class="text-muted" style="font-size:12.5px;">借阅与罚金仅统计本人经办</span>
+        <span class="text-muted" style="font-size:12.5px;">借阅与罚金仅统计本人</span>
     </c:if>
         <%-- 说明 --%>
         <div class="sub">馆藏与借阅的整体运行情况</div>
@@ -31,7 +31,10 @@
     <%-- 快捷操作 --%>
     <div class="hero-actions">
         <%-- 快速借书 --%>
-        <a class="btn btn-sm" href="${ctx}/borrow/form">办理借书</a>
+        <%-- 办理借书只对管理员开放 --%>
+        <c:if test="${sessionScope.loginUser.role == 0}">
+            <a class="btn btn-sm" href="${ctx}/borrow/form">办理借书</a>
+        </c:if>
         <%-- 办理还书 --%>
         <a class="btn btn-sm" href="${ctx}/borrow/list">借阅列表</a>
         <%-- 逾期处理 --%>
@@ -100,7 +103,7 @@
             <%-- 数值 --%>
             <div class="stat-value">${data.borrowTotal}<small>笔</small></div>
             <%-- 说明 --%>
-            <div class="stat-foot">${data.scopeMine ? '本人经办的借阅记录' : '历史全部借阅记录'}</div>
+            <div class="stat-foot">${data.scopeMine ? '本人借阅记录' : '历史全部借阅记录'}</div>
         </div>
     </div>
     <%-- 当前在借 --%>
@@ -112,7 +115,7 @@
             <%-- 数值 --%>
             <div class="stat-value">${data.borrowActive}<small>笔</small></div>
             <%-- 说明 --%>
-            <div class="stat-foot">${data.scopeMine ? '本人经办尚未归还' : '尚未归还的借阅记录'}</div>
+            <div class="stat-foot">${data.scopeMine ? '本人尚未归还' : '尚未归还的借阅记录'}</div>
         </div>
     </div>
     <%-- 逾期未还 --%>
@@ -124,7 +127,7 @@
             <%-- 数值 --%>
             <div class="stat-value text-danger">${data.overdueTotal}<small>笔</small></div>
             <%-- 说明 --%>
-            <div class="stat-foot">${data.scopeMine ? '本人经办已逾期' : '已超过应还日期的记录'}</div>
+            <div class="stat-foot">${data.scopeMine ? '本人已逾期' : '已超过应还日期的记录'}</div>
         </div>
     </div>
     <%-- 未缴罚金 --%>
@@ -136,7 +139,7 @@
             <%-- 数值 --%>
             <div class="stat-value">￥${data.unpaidFine}</div>
             <%-- 说明 --%>
-            <div class="stat-foot">${data.scopeMine ? '本人经办产生的未缴罚金' : '待读者缴纳的金额合计'}</div>
+            <div class="stat-foot">${data.scopeMine ? '本人未缴罚金' : '待读者缴纳的金额合计'}</div>
         </div>
     </div>
 </div>

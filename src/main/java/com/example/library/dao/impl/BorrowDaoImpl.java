@@ -88,8 +88,8 @@ public class BorrowDaoImpl implements BorrowDao {
             + "LEFT JOIN t_reader r ON b.reader_id = r.id "
             + "LEFT JOIN t_user u ON b.operator_id = u.id ";
 
-    // 构造条件；operatorId 非空表示只看自己的经办记录
-    private String buildWhere(String keyword, Integer status, Long operatorId, List<Object> params) {
+    // 构造条件；readerId 非空表示只看该读者的记录
+    private String buildWhere(String keyword, Integer status, Long readerId, List<Object> params) {
         // 条件容器
         StringBuilder where = new StringBuilder(" WHERE 1 = 1 ");
         // 书名、读者姓名或证号模糊匹配
@@ -110,12 +110,12 @@ public class BorrowDaoImpl implements BorrowDao {
             // 状态参数
             params.add(status);
         }
-        // 经办人筛选：普通账号只能看自己办理的记录
-        if (operatorId != null) {
-            // 追加经办人条件
-            where.append(" AND b.operator_id = ? ");
-            // 经办人参数
-            params.add(operatorId);
+        // 读者筛选：读者登录后只能看自己的记录
+        if (readerId != null) {
+            // 追加读者条件
+            where.append(" AND b.reader_id = ? ");
+            // 读者参数
+            params.add(readerId);
         }
         // 返回条件
         return where.toString();
@@ -123,11 +123,11 @@ public class BorrowDaoImpl implements BorrowDao {
 
     // 分页查询
     @Override
-    public List<Borrow> findPage(String keyword, Integer status, Long operatorId, int offset, int limit) {
+    public List<Borrow> findPage(String keyword, Integer status, Long readerId, int offset, int limit) {
         // 参数容器
         List<Object> params = new ArrayList<Object>();
         // 条件片段
-        String where = buildWhere(keyword, status, operatorId, params);
+        String where = buildWhere(keyword, status, readerId, params);
         // 完整语句，按借出时间倒序
         String sql = BASE_SELECT + where + " ORDER BY b.borrow_time DESC, b.id DESC LIMIT ?, ?";
         // 分页参数
@@ -140,11 +140,11 @@ public class BorrowDaoImpl implements BorrowDao {
 
     // 计数
     @Override
-    public long count(String keyword, Integer status, Long operatorId) {
+    public long count(String keyword, Integer status, Long readerId) {
         // 参数容器
         List<Object> params = new ArrayList<Object>();
         // 条件片段
-        String where = buildWhere(keyword, status, operatorId, params);
+        String where = buildWhere(keyword, status, readerId, params);
         // 计数语句，需要联表才能按书名筛选
         String sql = "SELECT COUNT(*) FROM t_borrow b LEFT JOIN t_book bk ON b.book_id = bk.id "
                 + "LEFT JOIN t_reader r ON b.reader_id = r.id " + where;
@@ -283,35 +283,35 @@ public class BorrowDaoImpl implements BorrowDao {
         return n == null ? 0L : n;
     }
 
-    // 某账号经办的借阅总笔数
+    // 某读者的借阅总笔数
     @Override
-    public long countAllByOperator(Long operatorId) {
+    public long countAllByReader(Long readerId) {
         // 计数语句
-        String sql = "SELECT COUNT(*) FROM t_borrow WHERE operator_id = ?";
+        String sql = "SELECT COUNT(*) FROM t_borrow WHERE reader_id = ?";
         // 查询结果
-        Long n = jdbcTemplate.queryForObject(sql, Long.class, operatorId);
+        Long n = jdbcTemplate.queryForObject(sql, Long.class, readerId);
         // 空值保护
         return n == null ? 0L : n;
     }
 
-    // 某账号经办的在借笔数
+    // 某读者的在借笔数
     @Override
-    public long countBorrowingByOperator(Long operatorId) {
+    public long countBorrowingByReader(Long readerId) {
         // 计数语句
-        String sql = "SELECT COUNT(*) FROM t_borrow WHERE status IN (0, 2) AND operator_id = ?";
+        String sql = "SELECT COUNT(*) FROM t_borrow WHERE status IN (0, 2) AND reader_id = ?";
         // 查询结果
-        Long n = jdbcTemplate.queryForObject(sql, Long.class, operatorId);
+        Long n = jdbcTemplate.queryForObject(sql, Long.class, readerId);
         // 空值保护
         return n == null ? 0L : n;
     }
 
-    // 某账号经办的逾期笔数
+    // 某读者的逾期笔数
     @Override
-    public long countOverdueByOperator(Long operatorId) {
+    public long countOverdueByReader(Long readerId) {
         // 计数语句
-        String sql = "SELECT COUNT(*) FROM t_borrow WHERE status = 2 AND operator_id = ?";
+        String sql = "SELECT COUNT(*) FROM t_borrow WHERE status = 2 AND reader_id = ?";
         // 查询结果
-        Long n = jdbcTemplate.queryForObject(sql, Long.class, operatorId);
+        Long n = jdbcTemplate.queryForObject(sql, Long.class, readerId);
         // 空值保护
         return n == null ? 0L : n;
     }

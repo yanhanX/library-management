@@ -32,8 +32,10 @@ CREATE TABLE t_user (
   phone VARCHAR(20) NULL COMMENT '手机号',
   -- 邮箱，旧版字段保留兼容，不再用于自助注册
   email VARCHAR(80) NULL COMMENT '邮箱',
-  -- 角色：0 管理员，1 普通馆员
-  role TINYINT NOT NULL DEFAULT 1 COMMENT '角色：0管理员 1普通馆员',
+  -- 角色：0 管理员，1 读者（自助注册一律为读者）
+  role TINYINT NOT NULL DEFAULT 1 COMMENT '角色：0管理员 1读者',
+  -- 绑定的读者档案编号，注册时自动关联，管理员为空
+  reader_id BIGINT UNSIGNED NULL COMMENT '绑定读者档案',
   -- 状态：1 启用，0 停用
   status TINYINT NOT NULL DEFAULT 1 COMMENT '状态：1启用 0停用',
   -- 连续登录失败次数，用于锁定策略
@@ -52,6 +54,8 @@ CREATE TABLE t_user (
   UNIQUE KEY uk_user_email (email),
   -- 身份证号唯一，允许为空（初始化账号不强制实名）
   UNIQUE KEY uk_user_id_card (id_card),
+  -- 一个读者档案只允许绑定一个账号
+  UNIQUE KEY uk_user_reader (reader_id),
   -- 手机号唯一，允许为空（初始化账号不强制绑定）
   UNIQUE KEY uk_user_phone (phone),
   -- 按状态查询的索引
@@ -254,10 +258,8 @@ CREATE TABLE t_fine (
 -- 初始化数据：用户（密码均为 123456，已加盐 SHA-256 迭代 1024 次）
 -- ------------------------------------------------------------
 INSERT INTO t_user (username, password, salt, real_name, role, status) VALUES
--- 管理员账号
-('admin', 'fa03aefffd6591a534c6af414049c6031f019710f44c200487e58dd08685bf39', 'f9a81477552594c7', '系统管理员', 0, 1),
--- 普通馆员账号，无删除与报表权限
-('librarian', 'f8ec578482db5990b4a4b2eda09ffb70c3e1f502237a6e15647d3c57ce31df1f', 'a20c1efda8ad43a2', '前台馆员', 1, 1);
+-- 管理员账号，唯一保留的后台账号
+('admin', 'fa03aefffd6591a534c6af414049c6031f019710f44c200487e58dd08685bf39', 'f9a81477552594c7', '系统管理员', 0, 1);
 
 -- 初始化分类
 INSERT INTO t_category (code, name, description, status) VALUES
@@ -512,31 +514,37 @@ INSERT INTO t_book (book_no, title, author, publisher, category_id, price, total
 ('B0120', 'C 程序设计语言', 'Brian W. Kernighan', '机械工业出版社', 1, 30.00, 2, 2, 1);
 
 -- 初始化读者
+-- 读者全部由「注册」或管理员在读者管理中建立，这里只放符合当前规则的示例档案
+-- 规则：中文姓名、11 位手机号、学生可借 3 册 / 教师可借 10 册、状态启用
 INSERT INTO t_reader (reader_no, name, gender, phone, email, reader_type, max_borrow, status) VALUES
-('R0001', '张三', 1, '13800000001', 'zhangsan@example.com', 1, 3, 1),
-('R0002', '李四', 2, '13800000002', 'lisi@example.com', 2, 10, 1),
-('R0003', '王五', 1, '13800000003', 'wangwu@example.com', 1, 3, 1),
-('R0004', '赵六', 2, '13800000004', 'zhaoliu@example.com', 1, 3, 0),
-('R0005', '孙七', 1, '13800000005', 'sunqi@example.com', 2, 10, 1),
-('R0006', '周八', 2, '13800000006', 'zhouba@example.com', 1, 3, 1);
+-- 学生读者
+('R2026001', '陈思远', 1, '13910000001', NULL, 1, 3, 1),
+('R2026002', '林晓雨', 2, '13910000002', NULL, 1, 3, 1),
+('R2026003', '周子墨', 1, '13910000003', NULL, 1, 3, 1),
+-- 教师读者，可借册数更高
+('R2026004', '高文博', 1, '13910000004', NULL, 2, 10, 1),
+('R2026005', '苏雅琴', 2, '13910000005', NULL, 2, 10, 1),
+-- 挂失状态示例，不参与借书
+('R2026006', '许一鸣', 1, '13910000006', NULL, 1, 3, 0);
 
 -- 初始化借阅记录：2 条正常借出
 INSERT INTO t_borrow (book_id, reader_id, borrow_time, due_time, status, fine_amount, operator_id) VALUES
+-- 2 条正常借出，经办人为管理员
 (1, 1, NOW() - INTERVAL 3 DAY, NOW() + INTERVAL 27 DAY, 0, 0.00, 1),
-(3, 3, NOW() - INTERVAL 10 DAY, NOW() + INTERVAL 20 DAY, 0, 0.00, 1),
+(3, 2, NOW() - INTERVAL 10 DAY, NOW() + INTERVAL 20 DAY, 0, 0.00, 1),
 -- 1 条已归还
-(5, 2, NOW() - INTERVAL 40 DAY, NOW() - INTERVAL 10 DAY, 1, 0.00, 1),
+(5, 3, NOW() - INTERVAL 40 DAY, NOW() - INTERVAL 10 DAY, 1, 0.00, 1),
 -- 2 条逾期未还，罚金按每天 0.50 元预先计算
-(7, 5, NOW() - INTERVAL 35 DAY, NOW() - INTERVAL 5 DAY, 2, 2.50, 2),
-(10, 6, NOW() - INTERVAL 33 DAY, NOW() - INTERVAL 3 DAY, 2, 1.50, 2);
+(7, 4, NOW() - INTERVAL 35 DAY, NOW() - INTERVAL 5 DAY, 2, 2.50, 1),
+(10, 5, NOW() - INTERVAL 33 DAY, NOW() - INTERVAL 3 DAY, 2, 1.50, 1);
 
 -- 补齐已归还记录的归还时间
 UPDATE t_borrow SET return_time = NOW() - INTERVAL 12 DAY WHERE status = 1;
 
 -- 初始化罚金记录，对应两笔逾期
 INSERT INTO t_fine (borrow_id, reader_id, amount, reason, status) VALUES
-(4, 5, 2.50, '逾期 5 天未归还《明朝那些事儿》', 0),
-(5, 6, 1.50, '逾期 3 天未归还《时间简史》', 0);
+(4, 4, 2.50, '逾期 5 天未归还《明朝那些事儿》', 0),
+(5, 5, 1.50, '逾期 3 天未归还《时间简史》', 0);
 
 -- 校验：输出各表行数，便于确认导入成功
 SELECT 't_user' AS table_name, COUNT(*) AS rows_count FROM t_user

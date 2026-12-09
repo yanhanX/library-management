@@ -25,8 +25,10 @@ public class User {
     private String phone;
     // 邮箱，对应列 email，可为空
     private String email;
-    // 角色：0 管理员，1 普通馆员，对应列 role
+    // 角色：0 管理员，1 读者，对应列 role
     private Integer role;
+    // 绑定的读者档案编号，对应列 reader_id，管理员为空
+    private Long readerId;
     // 状态：1 启用，0 停用，对应列 status
     private Integer status;
     // 连续失败次数，对应列 fail_count
@@ -150,6 +152,18 @@ public class User {
         this.role = role;
     }
 
+    // 获取绑定的读者档案编号
+    public Long getReaderId() {
+        // 返回读者档案编号
+        return readerId;
+    }
+
+    // 设置绑定的读者档案编号
+    public void setReaderId(Long readerId) {
+        // 保存读者档案编号
+        this.readerId = readerId;
+    }
+
     // 获取状态
     public Integer getStatus() {
         // 返回状态值
@@ -216,10 +230,17 @@ public class User {
         return role != null && role == 0;
     }
 
+    // 判断是否为读者，供 JSP 与控制器复用
+    public boolean isReader() {
+        // 角色非 0 即读者
+        return role != null && role != 0;
+    }
+
     // 便于日志输出，不包含密码与盐
     @Override
     public String toString() {
         // 只拼接非敏感字段
-        return "User{id=" + id + ", username=" + username + ", realName=" + realName + ", role=" + role + "}";
+        return "User{id=" + id + ", username=" + username + ", realName=" + realName + ", role=" + role
+                + ", readerId=" + readerId + "}";
     }
 }

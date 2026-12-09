@@ -14,11 +14,11 @@ import java.util.Map;
  */
 public interface BorrowDao {
 
-    // 分页查询借阅记录；operatorId 非空时只查该账号经办的记录
-    List<Borrow> findPage(String keyword, Integer status, Long operatorId, int offset, int limit);
+    // 分页查询借阅记录；readerId 非空时只查该读者的记录
+    List<Borrow> findPage(String keyword, Integer status, Long readerId, int offset, int limit);
 
-    // 统计借阅记录总数；operatorId 非空时只统计该账号经办的记录
-    long count(String keyword, Integer status, Long operatorId);
+    // 统计借阅记录总数；readerId 非空时只统计该读者的记录
+    long count(String keyword, Integer status, Long readerId);
 
     // 按主键查询
     Borrow findById(Long id);
@@ -59,14 +59,14 @@ public interface BorrowDao {
     // 统计已还笔数
     long countReturned();
 
-    // 统计某账号经办的借阅总笔数
-    long countAllByOperator(Long operatorId);
+    // 统计某读者的借阅总笔数
+    long countAllByReader(Long readerId);
 
-    // 统计某账号经办的在借笔数
-    long countBorrowingByOperator(Long operatorId);
+    // 统计某读者的在借笔数
+    long countBorrowingByReader(Long readerId);
 
-    // 统计某账号经办的逾期笔数
-    long countOverdueByOperator(Long operatorId);
+    // 统计某读者的逾期笔数
+    long countOverdueByReader(Long readerId);
 
     // 统计罚金总额
     BigDecimal sumFine();

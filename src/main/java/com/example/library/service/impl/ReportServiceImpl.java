@@ -40,11 +40,11 @@ public class ReportServiceImpl implements ReportService {
 
     // 首页看板
     @Override
-    public Map<String, Object> dashboard(Long operatorId) {
+    public Map<String, Object> dashboard(Long readerId) {
         // 使用有序 Map 保证页面展示顺序稳定
         Map<String, Object> data = new LinkedHashMap<String, Object>();
         // 是否只统计本人
-        boolean mine = operatorId != null;
+        boolean mine = readerId != null;
         // 图书品种数（馆藏为共享数据，始终全馆）
         data.put("bookKinds", bookDao.countAll());
         // 馆藏册数
@@ -54,13 +54,13 @@ public class ReportServiceImpl implements ReportService {
         // 读者总数
         data.put("readerTotal", readerDao.countAll());
         // 借阅总笔数：本人或全馆
-        data.put("borrowTotal", mine ? borrowDao.countAllByOperator(operatorId) : borrowDao.countAll());
+        data.put("borrowTotal", mine ? borrowDao.countAllByReader(readerId) : borrowDao.countAll());
         // 当前在借笔数：本人或全馆
-        data.put("borrowActive", mine ? borrowDao.countBorrowingByOperator(operatorId) : borrowDao.countBorrowing());
+        data.put("borrowActive", mine ? borrowDao.countBorrowingByReader(readerId) : borrowDao.countBorrowing());
         // 逾期笔数：本人或全馆
-        data.put("overdueTotal", mine ? borrowDao.countOverdueByOperator(operatorId) : borrowDao.countOverdue());
+        data.put("overdueTotal", mine ? borrowDao.countOverdueByReader(readerId) : borrowDao.countOverdue());
         // 未缴罚金：本人或全馆
-        data.put("unpaidFine", mine ? fineDao.sumUnpaidByOperator(operatorId) : fineDao.sumUnpaid());
+        data.put("unpaidFine", mine ? fineDao.sumUnpaidByReader(readerId) : fineDao.sumUnpaid());
         // 标记统计口径，页面据此显示提示
         data.put("scopeMine", mine);
         // 返回汇总

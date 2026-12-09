@@ -108,25 +108,9 @@ public class FineDaoImpl implements FineDao {
         return list.isEmpty() ? null : list.get(0);
     }
 
-    // 查询罚金对应借阅的经办人
-    @Override
-    public Long findOperatorIdByFineId(Long fineId) {
-        // 参数为空直接返回
-        if (fineId == null) {
-            // 空结果
-            return null;
-        }
-        // 通过借阅表关联经办人
-        String sql = "SELECT b.operator_id FROM t_fine f LEFT JOIN t_borrow b ON f.borrow_id = b.id WHERE f.id = ?";
-        // 执行查询
-        List<Long> list = jdbcTemplate.queryForList(sql, Long.class, fineId);
-        // 返回第一条或空
-        return list.isEmpty() ? null : list.get(0);
-    }
-
     // 分页查询
     @Override
-    public List<Fine> findPage(Integer status, Long operatorId, int offset, int limit) {
+    public List<Fine> findPage(Integer status, Long readerId, int offset, int limit) {
         // 参数容器
         List<Object> params = new ArrayList<Object>();
         // 基础语句，联表带出读者与图书
@@ -141,12 +125,12 @@ public class FineDaoImpl implements FineDao {
             // 追加参数
             params.add(status);
         }
-        // 经办人条件：只显示自己经办的借阅产生的罚金
-        if (operatorId != null) {
-            // 通过借阅表关联经办人
-            sql.append(" AND b.operator_id = ? ");
-            // 追加经办人参数
-            params.add(operatorId);
+        // 读者条件：读者登录后只显示自己的罚金
+        if (readerId != null) {
+            // 直接按罚金表的读者编号过滤
+            sql.append(" AND f.reader_id = ? ");
+            // 追加读者参数
+            params.add(readerId);
         }
         // 排序与分页
         sql.append(" ORDER BY f.id DESC LIMIT ?, ?");
@@ -160,12 +144,11 @@ public class FineDaoImpl implements FineDao {
 
     // 计数
     @Override
-    public long count(Integer status, Long operatorId) {
+    public long count(Integer status, Long readerId) {
         // 参数容器
         List<Object> params = new ArrayList<Object>();
-        // 基础语句，需要借阅表才能按经办人筛选
-        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM t_fine f "
-                + "LEFT JOIN t_borrow b ON f.borrow_id = b.id WHERE 1 = 1 ");
+        // 基础语句
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM t_fine f WHERE 1 = 1 ");
         // 状态条件
         if (status != null && status >= 0) {
             // 追加条件
@@ -173,12 +156,12 @@ public class FineDaoImpl implements FineDao {
             // 追加参数
             params.add(status);
         }
-        // 经办人条件
-        if (operatorId != null) {
-            // 只统计自己经办的罚金
-            sql.append(" AND b.operator_id = ? ");
+        // 读者条件
+        if (readerId != null) {
+            // 只统计该读者的罚金
+            sql.append(" AND f.reader_id = ? ");
             // 追加参数
-            params.add(operatorId);
+            params.add(readerId);
         }
         // 执行查询
         Long n = jdbcTemplate.queryForObject(sql.toString(), Long.class, params.toArray());
@@ -217,15 +200,4 @@ public class FineDaoImpl implements FineDao {
         return n == null ? BigDecimal.ZERO : n;
     }
 
-    // 某账号经办的未缴罚金
-    @Override
-    public BigDecimal sumUnpaidByOperator(Long operatorId) {
-        // 通过借阅表关联经办人
-        String sql = "SELECT COALESCE(SUM(f.amount), 0) FROM t_fine f "
-                + "LEFT JOIN t_borrow b ON f.borrow_id = b.id WHERE f.status = 0 AND b.operator_id = ?";
-        // 查询结果
-        BigDecimal n = jdbcTemplate.queryForObject(sql, BigDecimal.class, operatorId);
-        // 空值保护
-        return n == null ? BigDecimal.ZERO : n;
-    }
 }

@@ -71,7 +71,7 @@ public class BorrowServiceImpl implements BorrowService {
 
     // 分页查询借阅记录
     @Override
-    public PageResult<Borrow> page(String keyword, Integer status, Long operatorId, int pageNum, int pageSize) {
+    public PageResult<Borrow> page(String keyword, Integer status, Long readerId, int pageNum, int pageSize) {
         // 先把到期未还的记录标记为逾期，保证列表状态准确
         borrowDao.markOverdue();
         // 页码修正
@@ -81,7 +81,7 @@ public class BorrowServiceImpl implements BorrowService {
         // 偏移量
         int offset = (page - 1) * size;
         // 总数
-        long total = borrowDao.count(keyword, status, operatorId);
+        long total = borrowDao.count(keyword, status, readerId);
         // 总页数
         int totalPages = total == 0 ? 1 : (int) ((total + size - 1) / size);
         // 越界回退
@@ -92,7 +92,7 @@ public class BorrowServiceImpl implements BorrowService {
             offset = (page - 1) * size;
         }
         // 查询数据
-        List<Borrow> rows = borrowDao.findPage(keyword, status, operatorId, offset, size);
+        List<Borrow> rows = borrowDao.findPage(keyword, status, readerId, offset, size);
         // 返回分页封装
         return new PageResult<Borrow>(page, size, total, rows);
     }
@@ -186,7 +186,7 @@ public class BorrowServiceImpl implements BorrowService {
     // 还书
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void giveBack(Long borrowId, Long operatorId, boolean admin) {
+    public void giveBack(Long borrowId, Long operatorId) {
         // 借阅记录必填
         if (borrowId == null) {
             // 抛出异常
@@ -198,12 +198,6 @@ public class BorrowServiceImpl implements BorrowService {
         if (borrow == null) {
             // 抛出异常
             throw new ServiceException("借阅记录不存在");
-        }
-        // 普通账号只能归还自己经办的记录，防止改 id 操作他人数据
-        if (!admin && (operatorId == null || borrow.getOperatorId() == null
-                || !operatorId.equals(borrow.getOperatorId()))) {
-            // 拒绝越权
-            throw new ServiceException("只能归还自己经办的借阅记录");
         }
         // 已归还的记录不能重复归还
         if (borrow.getStatus() != null && borrow.getStatus() == 1) {
@@ -267,7 +261,7 @@ public class BorrowServiceImpl implements BorrowService {
 
     // 分页查询罚金
     @Override
-    public PageResult<Fine> pageFine(Integer status, Long operatorId, int pageNum, int pageSize) {
+    public PageResult<Fine> pageFine(Integer status, Long readerId, int pageNum, int pageSize) {
         // 页码修正
         int page = pageNum < 1 ? 1 : pageNum;
         // 页大小限定
@@ -275,7 +269,7 @@ public class BorrowServiceImpl implements BorrowService {
         // 偏移量
         int offset = (page - 1) * size;
         // 总数
-        long total = fineDao.count(status, operatorId);
+        long total = fineDao.count(status, readerId);
         // 总页数
         int totalPages = total == 0 ? 1 : (int) ((total + size - 1) / size);
         // 越界回退
@@ -286,7 +280,7 @@ public class BorrowServiceImpl implements BorrowService {
             offset = (page - 1) * size;
         }
         // 查询数据
-        List<Fine> rows = fineDao.findPage(status, operatorId, offset, size);
+        List<Fine> rows = fineDao.findPage(status, readerId, offset, size);
         // 返回分页封装
         return new PageResult<Fine>(page, size, total, rows);
     }
@@ -294,7 +288,7 @@ public class BorrowServiceImpl implements BorrowService {
     // 缴纳罚金
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void payFine(Long fineId, Long operatorId, boolean admin) {
+    public void payFine(Long fineId) {
         // 编号必填
         if (fineId == null) {
             // 抛出异常
@@ -306,16 +300,6 @@ public class BorrowServiceImpl implements BorrowService {
         if (fine == null) {
             // 抛出异常
             throw new ServiceException("罚金记录不存在");
-        }
-        // 普通账号只能缴纳自己经办的罚金
-        if (!admin) {
-            // 查询对应借阅的经办人
-            Long fineOperator = fineDao.findOperatorIdByFineId(fineId);
-            // 经办人不匹配则拒绝
-            if (operatorId == null || fineOperator == null || !operatorId.equals(fineOperator)) {
-                // 拒绝越权
-                throw new ServiceException("只能缴纳自己经办的罚金");
-            }
         }
         // 执行更新，返回 0 表示记录不存在或已缴
         int affected = fineDao.pay(fineId);

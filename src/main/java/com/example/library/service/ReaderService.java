@@ -27,6 +27,4 @@ public interface ReaderService {
     // 查询正常状态读者，供管理端查看
     List<Reader> listActive();
 
-    // 按登录账号取得读者档案；没有则自动建立，保证借书人就是当前账号
-    Reader getOrCreateForUser(com.example.library.entity.User user);
 }

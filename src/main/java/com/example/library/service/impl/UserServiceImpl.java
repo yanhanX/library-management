@@ -222,16 +222,16 @@ public class UserServiceImpl implements UserService {
         user.setPhone(phone);
         // 邮箱字段保留兼容，注册不再采集
         user.setEmail(null);
-        // 自助注册一律为普通馆员，管理员只能由初始化脚本产生
+        // 自助注册一律为读者，管理员只能由初始化脚本产生
         user.setRole(1);
         // 状态启用
         user.setStatus(1);
-        // 写入数据库
+        // 写入数据库，此时还没有读者档案
         userDao.insert(user);
-        // 注册成功后在同一事务内建立读者档案，账号即可直接借书
+        // 取出刚写入的账号，主键用于生成读者证号
         User saved = userDao.findByUsername(username);
-        // 手机号已有读者时不再重复建档，沿用已有读者
-        if (saved != null && readerDao.findByPhone(phone) == null) {
+        // 有主键才继续建立读者档案
+        if (saved != null) {
             // 组装读者对象
             Reader reader = new Reader();
             // 读者证号用账号主键生成，保证唯一且可追溯
@@ -252,8 +252,15 @@ public class UserServiceImpl implements UserService {
             reader.setStatus(1);
             // 写入读者表
             readerDao.insert(reader);
-            // 记录联动结果
-            log.info("注册联动建立读者档案: 账号={}, 读者证号={}", username, reader.getReaderNo());
+            // 取回读者主键，用于回写账号绑定
+            Reader created = readerDao.findByPhone(phone);
+            // 绑定到账号，读者登录后只能看自己的记录
+            if (created != null) {
+                // 回写 reader_id
+                userDao.updateReaderId(saved.getId(), created.getId());
+                // 记录联动结果
+                log.info("注册联动建立读者档案: 账号={}, 读者证号={}", username, created.getReaderNo());
+            }
         }
         // 记录日志，姓名保留便于核对，身份证号做掩码，不输出完整号码
         log.info("新用户注册成功: {}, 姓名: {}, 证件: {}", username, realName, IdCardUtil.mask(idCard));

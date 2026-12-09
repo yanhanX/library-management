@@ -12,9 +12,9 @@ import com.example.library.common.PageResult;
 import com.example.library.interceptor.LoginInterceptor;
 // 导入借阅业务
 import com.example.library.service.BorrowService;
-// 导入图书业务
+// 导入图书业务，借书表单需要图书下拉
 import com.example.library.service.BookService;
-// 导入读者业务
+// 导入读者业务，借书表单需要读者下拉
 import com.example.library.service.ReaderService;
 // 导入控制器注解
 import org.springframework.stereotype.Controller;
@@ -36,7 +36,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.servlet.http.HttpSession;
 
 /**
- * 借阅管理控制器：借书、还书、逾期列表、罚金缴纳。
+ * 借阅控制器。
+ * 管理员负责办理借书、还书、逾期处理与罚金登记；
+ * 读者只能查看自己的借阅与罚金记录。
  */
 @Controller
 @RequestMapping("/borrow")
@@ -52,83 +54,77 @@ public class BorrowController {
     @Autowired
     private ReaderService readerService;
 
-    // 判断当前账号是否管理员
-    private boolean isAdmin(HttpSession session) {
-        // 取当前登录人
-        User user = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
-        // 只有管理员为真
-        return user != null && user.isAdmin();
+    // 取当前登录人
+    private User currentUser(HttpSession session) {
+        // 会话中读取登录用户
+        return (User) session.getAttribute(LoginInterceptor.SESSION_USER);
     }
 
-    // 管理员可通过 mine=1 只看自己，普通账号强制只看自己
-    private Long scopeOperator(HttpSession session, Integer mine) {
+    // 计算数据范围：管理员看全部返回空，读者返回自己的读者编号
+    private Long scopeReader(HttpSession session) {
         // 取当前登录人
-        User user = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
-        // 未登录时由拦截器处理，这里返回空
+        User user = currentUser(session);
+        // 未登录时由登录拦截器处理，这里按全部处理
         if (user == null) {
-            // 空表示不加经办人条件
+            // 空表示不加读者条件
             return null;
         }
-        // 普通账号永远只看自己的记录
-        if (!user.isAdmin()) {
-            // 返回本人编号
-            return user.getId();
+        // 管理员看全部
+        if (user.isAdmin()) {
+            // 空表示不加读者条件
+            return null;
         }
-        // 管理员勾选“只看我的”时按本人过滤，否则看全部
-        return mine != null && mine == 1 ? user.getId() : null;
+        // 读者只能看自己绑定的档案
+        return user.getReaderId();
     }
 
-    // 列表页
+    // 借阅列表：管理员看全部，读者看自己
     @GetMapping("/list")
     public String list(@RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "status", required = false) Integer status,
-                       @RequestParam(value = "mine", required = false) Integer mine,
                        @RequestParam(value = "page", defaultValue = "1") int page,
                        @RequestParam(value = "size", defaultValue = "10") int size,
                        HttpSession session, Model model) {
-        // 计算数据范围：空表示全部，非空表示只看本人经办
-        Long operatorId = scopeOperator(session, mine);
+        // 计算数据范围
+        Long readerId = scopeReader(session);
         // 分页查询
-        PageResult<Borrow> result = borrowService.page(keyword, status, operatorId, page, size);
+        PageResult<Borrow> result = borrowService.page(keyword, status, readerId, page, size);
         // 入模型
         model.addAttribute("page", result);
         // 回填条件
         model.addAttribute("keyword", keyword);
         // 回填状态
         model.addAttribute("status", status);
-        // 是否为“只看我的”
-        model.addAttribute("mine", operatorId != null);
-        // 页面标题随范围变化
-        model.addAttribute("scopeTitle", operatorId != null ? "我的借阅" : "全部借阅");
+        // 是否为读者视角
+        model.addAttribute("readerScope", readerId != null);
+        // 页面标题随角色变化
+        model.addAttribute("scopeTitle", readerId != null ? "我的借阅" : "借阅管理");
         // 返回列表
         return "borrow/list";
     }
 
-    // 借书表单：借书人固定为当前登录账号
+    // 借书表单：由管理员代读者办理
     @GetMapping("/form")
-    public String form(HttpSession session, Model model) {
-        // 取当前登录人
-        User user = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
-        // 按账号取得读者档案，没有则自动建立
-        model.addAttribute("reader", readerService.getOrCreateForUser(user));
+    public String form(Model model) {
+        // 读者下拉：只取状态正常的读者
+        model.addAttribute("readers", readerService.listActive());
         // 图书下拉：只取在架且有可借册数
         model.addAttribute("books", bookService.listBorrowable());
         // 返回表单
         return "borrow/form";
     }
 
-    // 提交借书：借书人由服务端从登录会话确定，不接受页面传入
+    // 提交借书：管理员选择读者与图书
     @PostMapping("/save")
-    public String save(@RequestParam(value = "bookId", required = false) Long bookId,
+    public String save(@RequestParam(value = "readerId", required = false) Long readerId,
+                       @RequestParam(value = "bookId", required = false) Long bookId,
                        HttpSession session, RedirectAttributes ra) {
-        // 取当前登录人，既是借书人也是经办人
-        User operator = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
+        // 取当前登录人作为经办人
+        User operator = currentUser(session);
         // 执行借书
         try {
-            // 按账号取得读者档案，避免页面伪造 readerId 代他人借书
-            com.example.library.entity.Reader borrower = readerService.getOrCreateForUser(operator);
             // 调用业务，事务在 Service 内
-            borrowService.borrow(bookId, borrower.getId(), operator == null ? null : operator.getId());
+            borrowService.borrow(bookId, readerId, operator == null ? null : operator.getId());
             // 成功提示
             ra.addFlashAttribute("msg", "借书成功，请提醒读者按时归还");
         } catch (Exception e) {
@@ -137,37 +133,30 @@ public class BorrowController {
             // 回到借书表单
             return "redirect:/borrow/form";
         }
-        // 普通账号回“我的借阅”，管理员回全部列表
-        return isAdmin(session) ? "redirect:/borrow/list" : "redirect:/borrow/list?mine=1";
+        // 回借阅列表
+        return "redirect:/borrow/list";
     }
 
-    // 还书
+    // 还书：管理员办理
     @PostMapping("/return")
-    public String giveBack(@RequestParam("id") Long id,
-                           @RequestParam(value = "mine", defaultValue = "0") Integer mine,
-                           HttpSession session, RedirectAttributes ra) {
-        // 取当前登录人
-        User operator = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
+    public String giveBack(@RequestParam("id") Long id, HttpSession session, RedirectAttributes ra) {
+        // 取当前登录人作为经办人
+        User operator = currentUser(session);
         // 执行还书
         try {
             // 调用业务
-            borrowService.giveBack(id, operator == null ? null : operator.getId(), isAdmin(session));
+            borrowService.giveBack(id, operator == null ? null : operator.getId());
             // 成功提示
             ra.addFlashAttribute("msg", "归还成功");
         } catch (Exception e) {
             // 失败提示
             ra.addFlashAttribute("err", e.getMessage());
         }
-        // 从“我的借阅”进来就回到我的，否则管理员回全部
-        if (!isAdmin(session) || (mine != null && mine == 1)) {
-            // 回我的借阅
-            return "redirect:/borrow/list?mine=1";
-        }
-        // 管理员回全部列表
+        // 回借阅列表
         return "redirect:/borrow/list";
     }
 
-    // 逾期清单
+    // 逾期清单：管理员处理
     @GetMapping("/overdue")
     public String overdue(Model model) {
         // 查询逾期未还
@@ -176,53 +165,42 @@ public class BorrowController {
         return "borrow/overdue";
     }
 
-    // 罚金列表
+    // 罚金列表：管理员看全部，读者看自己
     @GetMapping("/fine")
     public String fineList(@RequestParam(value = "status", required = false) Integer status,
-                           @RequestParam(value = "mine", required = false) Integer mine,
                            @RequestParam(value = "page", defaultValue = "1") int page,
                            @RequestParam(value = "size", defaultValue = "10") int size,
                            HttpSession session, Model model) {
         // 计算数据范围
-        Long operatorId = scopeOperator(session, mine);
+        Long readerId = scopeReader(session);
         // 分页查询罚金
-        PageResult<Fine> result = borrowService.pageFine(status, operatorId, page, size);
+        PageResult<Fine> result = borrowService.pageFine(status, readerId, page, size);
         // 入模型
         model.addAttribute("page", result);
         // 回填状态
         model.addAttribute("status", status);
-        // 是否为“只看我的”
-        model.addAttribute("mine", operatorId != null);
-        // 页面标题随范围变化
-        model.addAttribute("scopeTitle", operatorId != null ? "我的罚金" : "全部罚金");
+        // 是否为读者视角
+        model.addAttribute("readerScope", readerId != null);
+        // 页面标题随角色变化
+        model.addAttribute("scopeTitle", readerId != null ? "我的罚金" : "罚金管理");
         // 返回罚金页
         return "borrow/fine";
     }
 
-    // 缴纳罚金
+    // 缴纳罚金：管理员登记
     @PostMapping("/fine/pay")
-    public String payFine(@RequestParam("id") Long id,
-                          @RequestParam(value = "mine", defaultValue = "0") Integer mine,
-                          HttpSession session, RedirectAttributes ra) {
+    public String payFine(@RequestParam("id") Long id, RedirectAttributes ra) {
         // 执行缴纳
         try {
             // 调用业务
-            // 取当前登录人用于归属校验
-            User operator = (User) session.getAttribute(LoginInterceptor.SESSION_USER);
-            // 非管理员只能缴纳自己的罚金
-            borrowService.payFine(id, operator == null ? null : operator.getId(), isAdmin(session));
+            borrowService.payFine(id);
             // 成功提示
             ra.addFlashAttribute("msg", "罚金已登记缴纳");
         } catch (Exception e) {
             // 失败提示
             ra.addFlashAttribute("err", e.getMessage());
         }
-        // 从“我的罚金”进来就回到我的，否则管理员回全部
-        if (!isAdmin(session) || (mine != null && mine == 1)) {
-            // 回我的罚金
-            return "redirect:/borrow/fine?mine=1";
-        }
-        // 管理员回全部罚金
+        // 回罚金列表
         return "redirect:/borrow/fine";
     }
 }

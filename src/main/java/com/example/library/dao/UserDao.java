@@ -37,6 +37,9 @@ public interface UserDao {
     // 新增用户，注册用，返回影响行数
     int insert(User user);
 
+    // 绑定读者档案，注册时建立读者后回写
+    int updateReaderId(Long userId, Long readerId);
+
     // 统计用户总数，注册页显示已有账号规模
     long countAll();
 }

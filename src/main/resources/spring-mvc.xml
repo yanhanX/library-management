@@ -56,14 +56,22 @@
         </mvc:interceptor>
         <!-- 第二个拦截器负责管理员权限校验 -->
         <mvc:interceptor>
-            <!-- 图书管理整块属于管理员职责，普通账号不能看也不能改 -->
+            <!-- 图书管理整块属于管理员职责，读者不能看也不能改 -->
             <mvc:mapping path="/book/**" />
             <!-- 读者管理整块属于管理员职责 -->
             <mvc:mapping path="/reader/**" />
             <!-- 分类维护全部只允许管理员 -->
             <mvc:mapping path="/category/**" />
+            <!-- 借书表单与提交由管理员代读者办理 -->
+            <mvc:mapping path="/borrow/form" />
+            <!-- 借书提交只允许管理员 -->
+            <mvc:mapping path="/borrow/save" />
+            <!-- 还书只允许管理员 -->
+            <mvc:mapping path="/borrow/return" />
             <!-- 逾期清单是全局数据，只允许管理员 -->
             <mvc:mapping path="/borrow/overdue" />
+            <!-- 罚金缴纳登记只允许管理员 -->
+            <mvc:mapping path="/borrow/fine/pay" />
             <!-- 统计报表只允许管理员 -->
             <mvc:mapping path="/report/**" />
             <!-- 拦截器实现类 -->
