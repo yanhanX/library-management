@@ -1173,6 +1173,9 @@ html[data-theme="dark"] .sidebar {
     /* 查询条 */
     display: flex;
     flex-wrap: wrap;
+    /* 建立层叠上下文并压过下方表格，避免下拉面板被表格盖住 */
+    position: relative;
+    z-index: 40;
     align-items: center;
     gap: 10px;
     padding: 14px 16px;
@@ -2156,8 +2159,8 @@ html[data-theme="dark"] .form-select {
     left: 0;
     /* 右侧对齐 */
     right: 0;
-    /* 浮在页面之上 */
-    z-index: 80;
+    /* 浮在筛选栏与表格之上 */
+    z-index: 120;
     /* 内边距 */
     padding: 6px;
     /* 圆角 */

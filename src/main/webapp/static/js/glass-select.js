@@ -219,6 +219,12 @@
         // 原生下拉变化时同步文字
         select.addEventListener('change', syncLabel);
 
+        // 面板内部滚轮只滚选项，不触发页面滚动关闭
+        panel.addEventListener('wheel', function (e) {
+            // 阻止冒泡，避免被 window 的 scroll 监听误判
+            e.stopPropagation();
+        }, { passive: true });
+
         // 点击外部收起
         document.addEventListener('mousedown', function (e) {
             // 点在容器外才收起
@@ -228,8 +234,15 @@
             }
         });
 
-        // 页面滚动时收起，避免面板错位
-        window.addEventListener('scroll', close, true);
+        // 页面滚动时收起，避免面板错位；面板内部滚动不关闭，否则选项滚不动
+        window.addEventListener('scroll', function (e) {
+            // 事件目标在面板或容器内部时，说明是在滚选项，保持打开
+            if (wrap.contains(e.target)) {
+                return;
+            }
+            // 页面或其它区域滚动才收起
+            close();
+        }, true);
 
         // 初始化文字
         syncLabel();
