@@ -41,11 +41,29 @@ public class CatalogController {
     public String list(@RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "categoryId", required = false) Long categoryId,
                        @RequestParam(value = "borrowState", required = false) Integer borrowState,
-                       @RequestParam(value = "sortField", defaultValue = "bookNo") String sortField,
-                       @RequestParam(value = "sortDir", defaultValue = "asc") String sortDir,
+                       @RequestParam(value = "sort", defaultValue = "bookNo:asc") String sort,
                        @RequestParam(value = "page", defaultValue = "1") int page,
                        @RequestParam(value = "size", defaultValue = "12") int size,
                        Model model) {
+        // 排序参数形如 title:asc，用冒号拆成字段与方向，缺少时回落到默认值
+        String sortField = "bookNo";
+        // 默认升序
+        String sortDir = "asc";
+        // 有值才解析
+        if (sort != null && !sort.trim().isEmpty()) {
+            // 按冒号拆分
+            String[] parts = sort.split(":");
+            // 至少要有字段名
+            if (parts.length > 0 && !parts[0].trim().isEmpty()) {
+                // 字段名
+                sortField = parts[0].trim();
+            }
+            // 有方向时取第二个片段
+            if (parts.length > 1 && !parts[1].trim().isEmpty()) {
+                // 方向
+                sortDir = parts[1].trim();
+            }
+        }
         // 分页查询馆藏，包含在架与下架的图书
         PageResult<Book> result = bookService.catalog(keyword, categoryId, borrowState, sortField, sortDir, page, size);
         // 结果入模型
@@ -56,10 +74,8 @@ public class CatalogController {
         model.addAttribute("categoryId", categoryId);
         // 回填补出状态
         model.addAttribute("borrowState", borrowState);
-        // 回填排序字段
-        model.addAttribute("sortField", sortField);
-        // 回填排序方向
-        model.addAttribute("sortDir", sortDir);
+        // 回填组合后的排序值，供下拉框选中
+        model.addAttribute("sort", sortField + ":" + sortDir);
         // 分类下拉数据
         model.addAttribute("categories", categoryService.listAll());
         // 返回馆藏视图

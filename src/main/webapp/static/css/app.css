@@ -2034,10 +2034,12 @@ html[data-theme="dark"] .form-select {
 .gsel {
     /* 作为面板定位参照 */
     position: relative;
-    /* 行内块，便于与筛选栏其他控件并排 */
-    display: inline-block;
-    /* 最小宽度，避免过窄 */
-    min-width: 96px;
+    /* 行内弹性，消除行内块的下沿空隙，高度与输入框严格一致 */
+    display: inline-flex;
+    /* 纵向拉伸，让按钮撑满容器高度 */
+    align-items: stretch;
+    /* 与筛选栏其他控件顶部对齐，避免基线错位 */
+    vertical-align: top;
 }
 
 /* 原生下拉：保留在表单里负责提交，视觉上隐藏但可聚焦 */
@@ -2060,10 +2062,14 @@ html[data-theme="dark"] .form-select {
 .gsel-btn {
     /* 撑满容器 */
     width: 100%;
-    /* 与表单控件一致的高度 */
-    min-height: 34px;
-    /* 内边距 */
-    padding: 6px 30px 6px 12px;
+    /* 与 form-control-sm 同高，避免与输入框错位 */
+    min-height: 29px;
+    /* 高度固定，滚动条出现时也不跳动 */
+    height: 29px;
+    /* 内边距，右侧给箭头留位 */
+    padding: 3px 26px 3px 10px;
+    /* 行高与高度匹配，文字垂直居中 */
+    line-height: 23px;
     /* 圆角 */
     border-radius: 12px;
     /* 半透明玻璃底 */
@@ -2072,8 +2078,8 @@ html[data-theme="dark"] .form-select {
     border: 1px solid var(--line);
     /* 文字色 */
     color: var(--ink);
-    /* 字号 */
-    font-size: 13px;
+    /* 字号与 sm 控件一致 */
+    font-size: 12.5px;
     /* 文本左对齐 */
     text-align: left;
     /* 相对定位，箭头绝对定位 */
@@ -2165,6 +2171,8 @@ html[data-theme="dark"] .form-select {
     backdrop-filter: blur(22px) saturate(180%);
     /* 浮动阴影 */
     box-shadow: 0 18px 44px rgba(20, 28, 50, .20), inset 0 1px 0 rgba(255, 255, 255, .75);
+    /* 最小宽度，避免跟随短控件过窄导致文字被截断 */
+    min-width: 150px;
     /* 最大高度，超出滚动 */
     max-height: 268px;
     /* 纵向滚动 */
@@ -2192,11 +2200,11 @@ html[data-theme="dark"] .form-select {
 /* 单个选项 */
 .gsel-opt {
     /* 内边距 */
-    padding: 7px 10px;
+    padding: 6px 10px;
     /* 圆角 */
     border-radius: 10px;
     /* 字号 */
-    font-size: 13px;
+    font-size: 12.5px;
     /* 文字色 */
     color: var(--ink);
     /* 指针样式 */

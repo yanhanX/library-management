@@ -35,29 +35,44 @@
         <%-- 已下架 --%>
         <option value="3" ${borrowState == 3 ? 'selected' : ''}>已下架</option>
     </select>
-    <%-- 排序字段下拉 --%>
-    <select class="form-select form-select-sm" style="width:150px" name="sortField">
-        <%-- 按编号 --%>
-        <option value="bookNo" ${sortField == 'bookNo' ? 'selected' : ''}>按编号</option>
-        <%-- 按书名 --%>
-        <option value="title" ${sortField == 'title' ? 'selected' : ''}>按书名</option>
-        <%-- 按作者 --%>
-        <option value="author" ${sortField == 'author' ? 'selected' : ''}>按作者</option>
-        <%-- 按定价 --%>
-        <option value="price" ${sortField == 'price' ? 'selected' : ''}>按定价</option>
-        <%-- 按馆藏册数 --%>
-        <option value="total" ${sortField == 'total' ? 'selected' : ''}>按馆藏</option>
-        <%-- 按可借册数 --%>
-        <option value="available" ${sortField == 'available' ? 'selected' : ''}>按可借</option>
-        <%-- 按入库时间 --%>
-        <option value="createTime" ${sortField == 'createTime' ? 'selected' : ''}>按入库时间</option>
-    </select>
-    <%-- 排序方向下拉 --%>
-    <select class="form-select form-select-sm" style="width:120px" name="sortDir">
-        <%-- 升序 --%>
-        <option value="asc" ${sortDir == 'asc' ? 'selected' : ''}>升序</option>
-        <%-- 降序 --%>
-        <option value="desc" ${sortDir == 'desc' ? 'selected' : ''}>降序</option>
+    <%-- 排序下拉：字段与方向组合，选项自带可读说明 --%>
+    <select class="form-select form-select-sm" style="width:190px" name="sort">
+        <%-- 编号升序 --%>
+        <option value="bookNo:asc" ${sort == 'bookNo:asc' ? 'selected' : ''}>编号 小→大</option>
+        <%-- 编号降序 --%>
+        <option value="bookNo:desc" ${sort == 'bookNo:desc' ? 'selected' : ''}>编号 大→小</option>
+        <%-- 书名 A-Z --%>
+        <option value="title:asc" ${sort == 'title:asc' ? 'selected' : ''}>书名 A→Z</option>
+        <%-- 书名 Z-A --%>
+        <option value="title:desc" ${sort == 'title:desc' ? 'selected' : ''}>书名 Z→A</option>
+        <%-- 作者 A-Z --%>
+        <option value="author:asc" ${sort == 'author:asc' ? 'selected' : ''}>作者 A→Z</option>
+        <%-- 作者 Z-A --%>
+        <option value="author:desc" ${sort == 'author:desc' ? 'selected' : ''}>作者 Z→A</option>
+        <%-- 出版社 A-Z --%>
+        <option value="publisher:asc" ${sort == 'publisher:asc' ? 'selected' : ''}>出版社 A→Z</option>
+        <%-- 出版社 Z-A --%>
+        <option value="publisher:desc" ${sort == 'publisher:desc' ? 'selected' : ''}>出版社 Z→A</option>
+        <%-- 分类 A-Z --%>
+        <option value="category:asc" ${sort == 'category:asc' ? 'selected' : ''}>分类 A→Z</option>
+        <%-- 分类 Z-A --%>
+        <option value="category:desc" ${sort == 'category:desc' ? 'selected' : ''}>分类 Z→A</option>
+        <%-- 定价从低到高 --%>
+        <option value="price:asc" ${sort == 'price:asc' ? 'selected' : ''}>定价 低→高</option>
+        <%-- 定价从高到低 --%>
+        <option value="price:desc" ${sort == 'price:desc' ? 'selected' : ''}>定价 高→低</option>
+        <%-- 可借册数从少到多，能先看到借完的书 --%>
+        <option value="available:asc" ${sort == 'available:asc' ? 'selected' : ''}>可借 少→多</option>
+        <%-- 可借册数从多到少 --%>
+        <option value="available:desc" ${sort == 'available:desc' ? 'selected' : ''}>可借 多→少</option>
+        <%-- 馆藏册数从少到多 --%>
+        <option value="total:asc" ${sort == 'total:asc' ? 'selected' : ''}>馆藏 少→多</option>
+        <%-- 馆藏册数从多到少 --%>
+        <option value="total:desc" ${sort == 'total:desc' ? 'selected' : ''}>馆藏 多→少</option>
+        <%-- 入库时间从早到晚 --%>
+        <option value="createTime:asc" ${sort == 'createTime:asc' ? 'selected' : ''}>入库 早→晚</option>
+        <%-- 入库时间从晚到早 --%>
+        <option value="createTime:desc" ${sort == 'createTime:desc' ? 'selected' : ''}>入库 晚→早</option>
     </select>
     <%-- 每页条数 --%>
     <select class="form-select form-select-sm" style="width:110px" name="size">
@@ -189,10 +204,8 @@
                 <c:param name="categoryId" value="${categoryId}" />
                 <%-- 保留借出状态 --%>
                 <c:param name="borrowState" value="${borrowState}" />
-                <%-- 保留排序字段 --%>
-                <c:param name="sortField" value="${sortField}" />
-                <%-- 保留排序方向 --%>
-                <c:param name="sortDir" value="${sortDir}" />
+                <%-- 保留排序组合 --%>
+                <c:param name="sort" value="${sort}" />
                 <%-- 保留页大小 --%>
                 <c:param name="size" value="${page.pageSize}" />
                 <%-- 页码减一 --%>
@@ -209,10 +222,8 @@
                 <c:param name="categoryId" value="${categoryId}" />
                 <%-- 保留借出状态 --%>
                 <c:param name="borrowState" value="${borrowState}" />
-                <%-- 保留排序字段 --%>
-                <c:param name="sortField" value="${sortField}" />
-                <%-- 保留排序方向 --%>
-                <c:param name="sortDir" value="${sortDir}" />
+                <%-- 保留排序组合 --%>
+                <c:param name="sort" value="${sort}" />
                 <%-- 保留页大小 --%>
                 <c:param name="size" value="${page.pageSize}" />
                 <%-- 页码加一 --%>

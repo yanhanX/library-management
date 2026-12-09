@@ -131,13 +131,19 @@ public class BookDaoImpl implements BookDao {
         String column = "b.book_no";
         // 逐个匹配允许的字段
         if ("title".equals(sortField)) {
-            // 书名
+            // 书名，A-Z 或 Z-A
             column = "b.title";
         } else if ("author".equals(sortField)) {
-            // 作者
+            // 作者，A-Z 或 Z-A
             column = "b.author";
+        } else if ("publisher".equals(sortField)) {
+            // 出版社，A-Z 或 Z-A
+            column = "b.publisher";
+        } else if ("category".equals(sortField)) {
+            // 分类名称，A-Z 或 Z-A
+            column = "c.name";
         } else if ("price".equals(sortField)) {
-            // 定价
+            // 定价，低到高或高到低
             column = "b.price";
         } else if ("total".equals(sortField)) {
             // 馆藏册数
@@ -148,6 +154,9 @@ public class BookDaoImpl implements BookDao {
         } else if ("createTime".equals(sortField)) {
             // 入库时间
             column = "b.create_time";
+        } else if ("id".equals(sortField)) {
+            // 主键，等同入库先后
+            column = "b.id";
         }
         // 在架优先，再按选择字段排序，最后用主键保证顺序稳定
         return " ORDER BY b.status DESC, " + column + " " + dir + ", b.id DESC";
