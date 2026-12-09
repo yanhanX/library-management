@@ -171,6 +171,33 @@ public class BookServiceImpl implements BookService {
         log.info("删除图书成功: id={}, title={}", id, book.getTitle());
     }
 
+    // 馆藏浏览分页，规则与图书分页一致，仅数据来源换成馆藏条件
+    @Override
+    public PageResult<Book> catalog(String keyword, Long categoryId, Integer borrowState,
+                                   int pageNum, int pageSize) {
+        // 页码修正
+        int page = pageNum < 1 ? 1 : pageNum;
+        // 页大小限定在 5-50 之间
+        int size = pageSize < 5 ? 12 : (pageSize > 50 ? 50 : pageSize);
+        // 偏移量
+        int offset = (page - 1) * size;
+        // 总数
+        long total = bookDao.countCatalog(keyword, categoryId, borrowState);
+        // 总页数
+        int totalPages = total == 0 ? 1 : (int) ((total + size - 1) / size);
+        // 越界回退
+        if (page > totalPages) {
+            // 修正页码
+            page = totalPages;
+            // 重算偏移
+            offset = (page - 1) * size;
+        }
+        // 查询数据
+        List<Book> rows = bookDao.findCatalog(keyword, categoryId, borrowState, offset, size);
+        // 返回分页封装
+        return new PageResult<Book>(page, size, total, rows);
+    }
+
     // 查询可借图书
     @Override
     public List<Book> listBorrowable() {

@@ -104,6 +104,59 @@ public class BookDaoImpl implements BookDao {
         return where.toString();
     }
 
+    // 馆藏浏览条件：在通用条件上叠加借出状态
+    private String buildCatalogWhere(String keyword, Long categoryId, Integer borrowState, List<Object> params) {
+        // 先复用通用条件，状态筛选留给借出状态处理
+        StringBuilder where = new StringBuilder(buildWhere(keyword, categoryId, null, params));
+        // 按借出状态追加条件
+        if (borrowState != null && borrowState == 1) {
+            // 可借：在架且有可借册数
+            where.append(" AND b.status = 1 AND b.available_count > 0 ");
+        } else if (borrowState != null && borrowState == 2) {
+            // 已全部借出：在架但可借为 0
+            where.append(" AND b.status = 1 AND b.available_count = 0 ");
+        } else if (borrowState != null && borrowState == 3) {
+            // 已下架
+            where.append(" AND b.status = 0 ");
+        }
+        // 返回条件片段
+        return where.toString();
+    }
+
+    // 馆藏浏览分页
+    @Override
+    public List<Book> findCatalog(String keyword, Long categoryId, Integer borrowState, int offset, int limit) {
+        // 参数容器
+        List<Object> params = new ArrayList<Object>();
+        // 构造条件
+        String where = buildCatalogWhere(keyword, categoryId, borrowState, params);
+        // 完整语句，按可借优先、编号升序排列，便于读者先看到能借的书
+        String sql = "SELECT b.*, c.name AS category_name FROM t_book b "
+                + "LEFT JOIN t_category c ON b.category_id = c.id " + where
+                + " ORDER BY b.status DESC, b.available_count DESC, b.book_no ASC LIMIT ?, ?";
+        // 分页参数
+        params.add(offset);
+        // 每页条数
+        params.add(limit);
+        // 执行查询
+        return jdbcTemplate.query(sql, BOOK_MAPPER, params.toArray());
+    }
+
+    // 馆藏浏览计数
+    @Override
+    public long countCatalog(String keyword, Long categoryId, Integer borrowState) {
+        // 参数容器
+        List<Object> params = new ArrayList<Object>();
+        // 构造条件
+        String where = buildCatalogWhere(keyword, categoryId, borrowState, params);
+        // 计数语句
+        String sql = "SELECT COUNT(*) FROM t_book b " + where;
+        // 执行查询
+        Long total = jdbcTemplate.queryForObject(sql, Long.class, params.toArray());
+        // 空值保护
+        return total == null ? 0L : total;
+    }
+
     // 分页查询实现
     @Override
     public List<Book> findPage(String keyword, Long categoryId, Integer status, int offset, int limit) {

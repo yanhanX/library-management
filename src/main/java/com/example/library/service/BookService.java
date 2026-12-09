@@ -26,4 +26,7 @@ public interface BookService {
 
     // 查询可借图书，供借书下拉框
     List<Book> listBorrowable();
+
+    // 馆藏浏览：读者只读查看全部图书及借出状态，borrowState 1 可借、2 已借完、3 已下架
+    PageResult<Book> catalog(String keyword, Long categoryId, Integer borrowState, int pageNum, int pageSize);
 }

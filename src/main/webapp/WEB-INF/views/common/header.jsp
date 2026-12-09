@@ -114,6 +114,18 @@
                 <span class="menu-text">首页看板</span>
             </a>
         </div>
+        <%-- 馆藏分组：所有登录账号都能浏览全部图书与借出状态 --%>
+        <div class="menu-group">
+            <%-- 分组标题 --%>
+            <div class="menu-title">馆藏</div>
+            <%-- 所有图书：只读清单，标注是否借出 --%>
+            <a class="menu-item ${fn:contains(uri, '/catalog/') ? 'active' : ''}" href="${ctx}/catalog/list">
+                <%-- 图标 --%>
+                <i class="menu-icon">▥</i>
+                <%-- 文字 --%>
+                <span class="menu-text">所有图书</span>
+            </a>
+        </div>
         <%-- 第二组：我的，仅读者可见，整组撑开铺满 --%>
         <c:if test="${sessionScope.loginUser.role != 0}">
         <div class="menu-group menu-group-fill">

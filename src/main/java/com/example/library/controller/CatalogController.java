@@ -1,0 +1,62 @@
+package com.example.library.controller;
+
+// 导入图书实体
+import com.example.library.entity.Book;
+// 导入分页结果
+import com.example.library.common.PageResult;
+// 导入图书业务
+import com.example.library.service.BookService;
+// 导入分类业务，馆藏页需要分类下拉
+import com.example.library.service.CategoryService;
+// 导入控制器注解
+import org.springframework.stereotype.Controller;
+// 导入模型
+import org.springframework.ui.Model;
+// 导入注入注解
+import org.springframework.beans.factory.annotation.Autowired;
+// 导入请求映射注解
+import org.springframework.web.bind.annotation.GetMapping;
+// 导入请求映射注解
+import org.springframework.web.bind.annotation.RequestMapping;
+// 导入参数注解
+import org.springframework.web.bind.annotation.RequestParam;
+
+/**
+ * 馆藏浏览控制器：面向读者提供全部图书的只读清单，并标注每本书的借出状态。
+ * 该页面不做增删改，任何已登录账号都能访问。
+ */
+@Controller
+@RequestMapping("/catalog")
+public class CatalogController {
+
+    // 注入图书业务
+    @Autowired
+    private BookService bookService;
+    // 注入分类业务，用于分类筛选
+    @Autowired
+    private CategoryService categoryService;
+
+    // 馆藏清单
+    @GetMapping("/list")
+    public String list(@RequestParam(value = "keyword", required = false) String keyword,
+                       @RequestParam(value = "categoryId", required = false) Long categoryId,
+                       @RequestParam(value = "borrowState", required = false) Integer borrowState,
+                       @RequestParam(value = "page", defaultValue = "1") int page,
+                       @RequestParam(value = "size", defaultValue = "12") int size,
+                       Model model) {
+        // 分页查询馆藏，包含在架与下架的图书
+        PageResult<Book> result = bookService.catalog(keyword, categoryId, borrowState, page, size);
+        // 结果入模型
+        model.addAttribute("page", result);
+        // 回填关键词
+        model.addAttribute("keyword", keyword);
+        // 回填分类
+        model.addAttribute("categoryId", categoryId);
+        // 回填补出状态
+        model.addAttribute("borrowState", borrowState);
+        // 分类下拉数据
+        model.addAttribute("categories", categoryService.listAll());
+        // 返回馆藏视图
+        return "catalog/list";
+    }
+}
